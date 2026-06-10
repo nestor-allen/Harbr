@@ -5,4 +5,5 @@ public class Tenant
   public string Name { get; set; }
   public string Subdomain { get; set; }
   public bool IsActive { get; set; }
+  public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
