@@ -1,10 +1,8 @@
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-
-public class Tenant : BasedAuditableEntity
+namespace Harbr.Domain.Entities;
+public class Tenant
 {
-  public string CompanyName { get; set; }
-  public string SubDomain { get; set; }
-  private bool IsActive { get; set;} = true;
+  public Guid Id { get; set; }
+  public string Name { get; set; }
+  public string Subdomain { get; set; }
+  public bool IsActive { get; set; }
 }
