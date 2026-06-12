@@ -1,6 +1,6 @@
 namespace Harbr.Domain.Enums;
 
-public enum TaskStatus
+public enum StatusOnTask
 {
   ToDo,
   InProgress,

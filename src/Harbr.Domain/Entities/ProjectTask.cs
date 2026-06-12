@@ -9,7 +9,7 @@ public class ProjectTask : TenantEntityProps
   public string Description { get; set; } = string.Empty;
   public string? AssignedTo { get; set; }
   public TaskPriority Priority { get; set; } = TaskPriority.Low;
-  public TaskStatus Status { get; set; } = TaskStatus.ToDo;
+  public StatusOnTask Status { get; set; } = StatusOnTask.ToDo;
   public DateTime? DueDate { get; set; }
   public bool IsCompleted { get; set; }
   public DateTime? DeletedAt { get; set; }
