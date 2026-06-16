@@ -31,6 +31,7 @@ builder.Services.AddScoped<TenantService>();
 builder.Services.AddScoped<ITenantService>(provider =>
     provider.GetRequiredService<TenantService>());
 builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 // MediatR
 builder.Services.AddMediatR(cfg =>

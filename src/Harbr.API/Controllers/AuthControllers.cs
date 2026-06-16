@@ -1,4 +1,5 @@
 using Harbr.Application.Tenants.Commands.RegisterTenant;
+using Harbr.Application.Users.Commands.Authentication;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -34,6 +35,25 @@ public class AuthController : ControllerBase
             when (ex.Message == "Subdomain is already taken")
         {
             return Conflict(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Logs in a user and returns a JWT token
+    /// </summary>
+    [HttpPost("login")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login([FromBody] LoginCommand command)
+    {
+        try
+        {
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return Unauthorized(new { message = ex.Message });
         }
     }
 }
