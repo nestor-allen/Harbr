@@ -23,12 +23,10 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>, IAppDbContext
     {
         base.OnModelCreating(builder);
 
-        var tenantId = _tenantService.GetCurrentTenantId();
-
         builder.Entity<Project>()
-            .HasQueryFilter(p => p.TenantId == tenantId);
+            .HasQueryFilter(p => p.TenantId == _tenantService.GetCurrentTenantId());
 
         builder.Entity<ProjectTask>()
-            .HasQueryFilter(t => t.TenantId == tenantId);
+            .HasQueryFilter(t => t.TenantId == _tenantService.GetCurrentTenantId());
     }
 }
