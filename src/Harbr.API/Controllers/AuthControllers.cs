@@ -2,6 +2,8 @@ using Harbr.Application.Tenants.Commands.RegisterTenant;
 using Harbr.Application.Users.Commands.Authentication;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace Harbr.API.Controllers;
 
@@ -56,4 +58,21 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Returns the current user's info from their JWT
+    /// </summary>
+    [HttpGet("me")]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult Me()
+    {
+        var email = User.FindFirst(ClaimTypes.Email)?.Value;
+        var tenantId = User.FindFirst("tenant_id")?.Value;
+        var role = User.FindFirst("role")?.Value;
+
+        return Ok(new { email, tenantId, role });
+    }
+
 }
