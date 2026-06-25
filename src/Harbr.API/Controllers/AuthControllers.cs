@@ -68,11 +68,12 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public IActionResult Me()
     {
+        var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         var email = User.FindFirst(ClaimTypes.Email)?.Value;
         var tenantId = User.FindFirst("tenant_id")?.Value;
         var role = User.FindFirst("role")?.Value;
 
-        return Ok(new { email, tenantId, role });
+        return Ok(new { userId, email, tenantId, role });
     }
 
 }
