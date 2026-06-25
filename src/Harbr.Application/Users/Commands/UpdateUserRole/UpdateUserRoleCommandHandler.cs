@@ -27,6 +27,6 @@ public class UpdateUserRoleCommandHandler : IRequestHandler<UpdateUserRoleComman
         return new UpdateUserRoleResult(
             user.UserId,
             user.Email,
-            request.NewRole);
+            request.NewRole.ToString());
     }
 }

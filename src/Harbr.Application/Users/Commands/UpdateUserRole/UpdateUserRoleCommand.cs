@@ -11,5 +11,5 @@ public record UpdateUserRoleCommand(
 public record UpdateUserRoleResult(
     string UserId,
     string Email,
-    UserRole Role
+    string Role
 );
