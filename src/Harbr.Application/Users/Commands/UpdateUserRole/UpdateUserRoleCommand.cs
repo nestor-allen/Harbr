@@ -3,10 +3,10 @@ using MediatR;
 
 namespace Harbr.Application.Users.Commands.UpdateUserRole;
 
-public record UpdateUserRole(
+public record UpdateUserRoleCommand(
     string TargetUserId,
     UserRole NewRole
-) : IRequest<UpdateUserRoleResult>
+) : IRequest<UpdateUserRoleResult>;
 
 public record UpdateUserRoleResult(
     string UserId,
