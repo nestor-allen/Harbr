@@ -9,6 +9,7 @@ using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Harbr.Infrastructure.Persistence.Configurations;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +60,10 @@ builder.Services.AddScoped<ITenantService>(provider =>
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
+// Invite Service
+builder.Services.AddScoped<IEmailInviteService, EmailInviteService>();
+builder.Services.Configure<ExternalApiOptions>(builder.Configuration.GetSection("SendGrid"));
+
 // MediatR
 builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssembly(
@@ -81,9 +86,18 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// 2. Update your endpoint to match:
+// app.MapPost("/api/test-email", async (EmailDto request, IEmailInviteService emailService) =>
+// {
+//     await emailService.SendInvite(request.Address);
+//     return Results.Ok("Email sent triggered successfully!");
+// });
+
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// public record EmailDto(string Address); 
