@@ -3,6 +3,7 @@ using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Harbr.Application.Users.Commands.InviteUser;
 
 namespace Harbr.API.Controllers;
 
@@ -45,6 +46,24 @@ public class UsersController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Invites a user to the current tenant by email
+    /// </summary>
+    [HttpPost("invite")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> InviteUser([FromBody] InviteUserCommand command)
+    {
+        var currentRole = User.FindFirst("role")?.Value;
+        if (currentRole != UserRole.Owner.ToString() &&
+            currentRole != UserRole.Admin.ToString())
+            return Forbid();
+
+        var result = await _mediator.Send(command);
+        return Ok(result);
     }
 }
 
