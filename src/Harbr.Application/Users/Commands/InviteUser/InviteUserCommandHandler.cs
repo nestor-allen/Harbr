@@ -7,11 +7,11 @@ namespace Harbr.Application.Users.Commands.InviteUser;
 public class InviteUserCommandHandler
     : IRequestHandler<InviteUserCommand, InviteUserResult>
 {
-    private readonly IEmailInviteService _emailInviteService;
+    private readonly IEmailService _emailInviteService;
     private readonly IAppDbContext _db;
     private readonly ITenantService _tenantService;
 
-    public InviteUserCommandHandler(IEmailInviteService emailInviteService, IAppDbContext db, ITenantService tenantService)
+    public InviteUserCommandHandler(IEmailService emailInviteService, IAppDbContext db, ITenantService tenantService)
     {
         _emailInviteService = emailInviteService;
         _db = db;

@@ -9,6 +9,7 @@ public interface IAppDbContext
     DbSet<Project> Projects { get; }
     DbSet<ProjectTask> Tasks { get; }
     DbSet<InviteToken> InviteTokens { get; }
+    DbSet<ResetPasswordToken> ResetPasswordTokens { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -6,11 +6,11 @@ using Harbr.Infrastructure.Persistence.Configurations;
 
 namespace Harbr.Infrastructure.Services;
 
-public class EmailInviteService : IEmailInviteService 
+public class EmailService : IEmailService 
 {
   private readonly ExternalApiOptions _options;
 
-  public EmailInviteService(IOptions<ExternalApiOptions> options)
+  public EmailService(IOptions<ExternalApiOptions> options)
   {
     _options = options.Value;
   }
