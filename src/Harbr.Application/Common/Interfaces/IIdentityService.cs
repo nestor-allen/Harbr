@@ -42,4 +42,9 @@ public interface IIdentityService
         string userId,
         UserRole newRole
         );
+
+    Task<CreateUserResult> ResetPasswordAsync(
+    string email,
+    string newPassword
+    );
 }

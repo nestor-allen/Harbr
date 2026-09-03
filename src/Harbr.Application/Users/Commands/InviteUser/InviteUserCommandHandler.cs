@@ -7,13 +7,13 @@ namespace Harbr.Application.Users.Commands.InviteUser;
 public class InviteUserCommandHandler
     : IRequestHandler<InviteUserCommand, InviteUserResult>
 {
-    private readonly IEmailService _emailInviteService;
+    private readonly IEmailService _emailService;
     private readonly IAppDbContext _db;
     private readonly ITenantService _tenantService;
 
-    public InviteUserCommandHandler(IEmailService emailInviteService, IAppDbContext db, ITenantService tenantService)
+    public InviteUserCommandHandler(IEmailService emailService, IAppDbContext db, ITenantService tenantService)
     {
-        _emailInviteService = emailInviteService;
+        _emailService = emailService;
         _db = db;
         _tenantService = tenantService;
     }
@@ -42,7 +42,7 @@ public class InviteUserCommandHandler
         _db.InviteTokens.Add(inviteToken);
         await _db.SaveChangesAsync(cancellationToken);
 
-        await _emailInviteService.SendInvite(request.Email, request.Token);
+        await _emailService.SendInvite(request.Email, request.Token);
 
         return new InviteUserResult(
             request.Email,

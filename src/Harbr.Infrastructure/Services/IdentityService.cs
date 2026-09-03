@@ -109,4 +109,19 @@ public class IdentityService : IIdentityService
             result.Succeeded,
             result.Errors.Select(e => e.Description));
     }
+
+    public async Task<CreateUserResult> ResetPasswordAsync(string email, string newPassword)
+{
+    var user = await _userManager.FindByEmailAsync(email);
+
+    if (user is null)
+        return new CreateUserResult(false, ["User not found"]);
+
+    var identityToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+    var result = await _userManager.ResetPasswordAsync(user, identityToken, newPassword);
+
+    return new CreateUserResult(
+        result.Succeeded,
+        result.Errors.Select(e => e.Description));
+}
 }
