@@ -47,7 +47,7 @@ public static class DependencyInjection
         // SendGrid
         services.Configure<ExternalApiOptions>(
             configuration.GetSection(ExternalApiOptions.SectionName));
-        services.AddScoped<IEmailInviteService, EmailInviteService>();
+        services.AddScoped<IEmailService, EmailService>();
 
         return services;
     }

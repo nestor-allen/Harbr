@@ -1,5 +1,7 @@
 using Harbr.Application.Tenants.Commands.RegisterTenant;
 using Harbr.Application.Users.Commands.Authentication;
+using Harbr.Application.Users.Commands.ResetPassword;
+using Harbr.Application.Users.Commands.RequestPasswordReset;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -74,6 +76,44 @@ public class AuthController : ControllerBase
         var role = User.FindFirst("role")?.Value;
 
         return Ok(new { userId, email, tenantId, role });
+    }
+
+    /// <summary>
+    /// Requests a password reset link be sent to the given email
+    /// </summary>
+    [HttpPost("forgot-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ForgotPassword([FromBody] RequestPasswordResetCommand command)
+    {
+        var result = await _mediator.Send(command);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Resets a user's password using a valid reset token
+    /// </summary>
+    [HttpPost("reset-password")]
+    [AllowAnonymous]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordCommand command)
+    {
+        try
+        {
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
 }
