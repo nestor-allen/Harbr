@@ -1,0 +1,52 @@
+using Harbr.Application.Projects.Queries.GetProjects;
+using Harbr.Application.Projects.Commands.CreateProject;
+using Harbr.Domain.Enums;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Harbr.API.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public class ProjectsController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public ProjectsController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    /// <summary>
+    /// Returns a paginated list of projects for the current tenant
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetProjects(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
+    {
+        var result = await _mediator.Send(new GetProjectsQuery(page, pageSize));
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Creates a new project for the current tenant
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateProject(
+        [FromBody] CreateProjectCommand command)
+    {
+        var currentRole = User.FindFirst("role")?.Value;
+        if (currentRole == UserRole.Member.ToString())
+            return Forbid();
+
+        var result = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetProjects), new { }, result);
+    }
+}
