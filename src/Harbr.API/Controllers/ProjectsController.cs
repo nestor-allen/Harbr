@@ -1,4 +1,6 @@
 using Harbr.Application.Projects.Queries.GetProjects;
+using Harbr.Application.Projects.Commands.CreateProject;
+using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -28,5 +30,23 @@ public class ProjectsController : ControllerBase
     {
         var result = await _mediator.Send(new GetProjectsQuery(page, pageSize));
         return Ok(result);
+    }
+
+    /// <summary>
+    /// Creates a new project for the current tenant
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> CreateProject(
+        [FromBody] CreateProjectCommand command)
+    {
+        var currentRole = User.FindFirst("role")?.Value;
+        if (currentRole == UserRole.Member.ToString())
+            return Forbid();
+
+        var result = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetProjects), new { }, result);
     }
 }
