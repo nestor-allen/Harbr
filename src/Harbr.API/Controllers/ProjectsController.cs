@@ -1,6 +1,7 @@
 using Harbr.Application.Projects.Queries.GetProjects;
 using Harbr.Application.Projects.Commands.CreateProject;
 using Harbr.Application.Projects.Commands.UpdateProject;
+using Harbr.Application.Projects.Commands.DeleteProject;
 using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -72,6 +73,30 @@ public class ProjectsController : ControllerBase
             var command = new UpdateProjectCommand(id, request.Name, request.Description);
             var result = await _mediator.Send(command);
             return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Soft deletes a project and all its tasks
+    /// </summary>
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteProject(Guid id)
+    {
+        var currentRole = User.FindFirst("role")?.Value;
+        if (currentRole == UserRole.Member.ToString())
+            return Forbid();
+
+        try
+        {
+            await _mediator.Send(new DeleteProjectCommand(id));
+            return NoContent();
         }
         catch (KeyNotFoundException ex)
         {
