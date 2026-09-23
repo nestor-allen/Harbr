@@ -1,5 +1,6 @@
 using Harbr.Application.Tasks.Queries.GetTasks;
 using Harbr.Application.Tasks.Commands.CreateTask;
+using Harbr.Application.Tasks.Commands.UpdateTask;
 using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -74,8 +75,45 @@ public class TasksController : ControllerBase
             return NotFound(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Updates an existing task
+    /// </summary>
+    [HttpPut("projects/{projectId}/tasks/{taskId}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateTask(
+        Guid taskId,
+        [FromBody] UpdateTaskRequest request)
+    {
+        try
+        {
+            var command = new UpdateTaskCommand(
+                taskId,
+                request.Title,
+                request.Description,
+                request.Priority,
+                request.DueDate,
+                request.AssignedTo);
+
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
 }
 public record CreateTaskRequest(
+    string Title,
+    string Description,
+    TaskPriority Priority,
+    DateTime? DueDate,
+    string? AssignedTo);
+
+public record UpdateTaskRequest(
     string Title,
     string Description,
     TaskPriority Priority,
