@@ -1,4 +1,5 @@
 using Harbr.Application.Tasks.Queries.GetTasks;
+using Harbr.Application.Tasks.Commands.CreateTask;
 using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -43,4 +44,40 @@ public class TasksController : ControllerBase
             return NotFound(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Creates a new task in a project
+    /// </summary>
+    [HttpPost("projects/{projectId}/tasks")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateTask(
+        Guid projectId,
+        [FromBody] CreateTaskRequest request)
+    {
+        try
+        {
+            var command = new CreateTaskCommand(
+                projectId,
+                request.Title,
+                request.Description,
+                request.Priority,
+                request.DueDate,
+                request.AssignedTo);
+
+            var result = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetTasks), new { projectId }, result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
 }
+public record CreateTaskRequest(
+    string Title,
+    string Description,
+    TaskPriority Priority,
+    DateTime? DueDate,
+    string? AssignedTo);
