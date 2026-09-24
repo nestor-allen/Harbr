@@ -42,7 +42,7 @@ public class InviteUserCommandHandler
         _db.InviteTokens.Add(inviteToken);
         await _db.SaveChangesAsync(cancellationToken);
 
-        await _emailService.SendInvite(request.Email, request.Token);
+        await _emailService.SendInvite(request.Email, token);
 
         return new InviteUserResult(
             request.Email,
