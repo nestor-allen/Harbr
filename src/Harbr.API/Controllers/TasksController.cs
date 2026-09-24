@@ -1,6 +1,8 @@
 using Harbr.Application.Tasks.Queries.GetTasks;
 using Harbr.Application.Tasks.Commands.CreateTask;
 using Harbr.Application.Tasks.Commands.UpdateTask;
+using Harbr.Application.Tasks.Commands.DeleteTask;
+using Harbr.Application.Tasks.Commands.AssignTask;
 using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -105,6 +107,52 @@ public class TasksController : ControllerBase
             return NotFound(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Soft deletes a task
+    /// </summary>
+    [HttpDelete("projects/{projectId}/tasks/{taskId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteTask(Guid taskId)
+    {
+        try
+        {
+            await _mediator.Send(new DeleteTaskCommand(taskId));
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Assigns a task to a user or removes the assignee
+    /// </summary>
+    [HttpPatch("tasks/{taskId}/assign")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AssignTask(
+        Guid taskId,
+        [FromBody] AssignTaskRequest request)
+    {
+        try
+        {
+            var command = new AssignTaskCommand(taskId, request.AssignedTo);
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }
 public record CreateTaskRequest(
     string Title,
@@ -119,3 +167,5 @@ public record UpdateTaskRequest(
     TaskPriority Priority,
     DateTime? DueDate,
     string? AssignedTo);
+
+public record AssignTaskRequest(string? AssignedTo);
