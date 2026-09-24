@@ -3,8 +3,7 @@ using MediatR;
 namespace Harbr.Application.Users.Commands.InviteUser;
 
 public record InviteUserCommand(
-    string Email,
-    string Token
+    string Email
 ) : IRequest<InviteUserResult>;
 
 public record InviteUserResult(
