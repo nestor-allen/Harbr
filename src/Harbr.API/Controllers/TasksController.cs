@@ -4,6 +4,7 @@ using Harbr.Application.Tasks.Commands.UpdateTask;
 using Harbr.Application.Tasks.Commands.DeleteTask;
 using Harbr.Application.Tasks.Commands.AssignTask;
 using Harbr.Application.Tasks.Commands.UpdateTaskStatus;
+using Harbr.Application.Tasks.Queries.GetMyTasks;
 using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -176,6 +177,22 @@ public class TasksController : ControllerBase
         {
             return NotFound(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Returns all tasks assigned to the current user
+    /// </summary>
+    [HttpGet("tasks/mine")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyTasks()
+    {
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+        if (string.IsNullOrEmpty(userId))
+            return Unauthorized();
+
+        var result = await _mediator.Send(new GetMyTasksQuery(userId));
+        return Ok(result);
     }
 }
 public record CreateTaskRequest(
