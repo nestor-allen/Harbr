@@ -38,16 +38,9 @@ public class TasksController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20)
     {
-        try
-        {
-            var result = await _mediator.Send(new GetTasksQuery(
-                projectId, status, priority, assignedTo, page, pageSize));
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+        var result = await _mediator.Send(new GetTasksQuery(
+            projectId, status, priority, assignedTo, page, pageSize));
+        return Ok(result);
     }
 
     /// <summary>
@@ -61,23 +54,17 @@ public class TasksController : ControllerBase
         Guid projectId,
         [FromBody] CreateTaskRequest request)
     {
-        try
-        {
-            var command = new CreateTaskCommand(
-                projectId,
-                request.Title,
-                request.Description,
-                request.Priority,
-                request.DueDate,
-                request.AssignedTo);
+        var command = new CreateTaskCommand(
+            projectId,
+            request.Title,
+            request.Description,
+            request.Priority,
+            request.DueDate,
+            request.AssignedTo);
 
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetTasks), new { projectId }, result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+        var result = await _mediator.Send(command);
+        return CreatedAtAction(nameof(GetTasks), new { projectId }, result);
+
     }
 
     /// <summary>
@@ -91,23 +78,16 @@ public class TasksController : ControllerBase
         Guid taskId,
         [FromBody] UpdateTaskRequest request)
     {
-        try
-        {
-            var command = new UpdateTaskCommand(
-                taskId,
-                request.Title,
-                request.Description,
-                request.Priority,
-                request.DueDate,
-                request.AssignedTo);
+        var command = new UpdateTaskCommand(
+            taskId,
+            request.Title,
+            request.Description,
+            request.Priority,
+            request.DueDate,
+            request.AssignedTo);
 
-            var result = await _mediator.Send(command);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+        var result = await _mediator.Send(command);
+        return Ok(result);
     }
 
     /// <summary>
@@ -118,15 +98,8 @@ public class TasksController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteTask(Guid taskId)
     {
-        try
-        {
-            await _mediator.Send(new DeleteTaskCommand(taskId));
-            return NoContent();
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+        await _mediator.Send(new DeleteTaskCommand(taskId));
+        return NoContent();
     }
 
     /// <summary>
@@ -140,20 +113,9 @@ public class TasksController : ControllerBase
         Guid taskId,
         [FromBody] AssignTaskRequest request)
     {
-        try
-        {
-            var command = new AssignTaskCommand(taskId, request.AssignedTo);
-            var result = await _mediator.Send(command);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
+        var command = new AssignTaskCommand(taskId, request.AssignedTo);
+        var result = await _mediator.Send(command);
+        return Ok(result);
     }
 
     /// <summary>
@@ -167,16 +129,9 @@ public class TasksController : ControllerBase
         Guid taskId,
         [FromBody] UpdateTaskStatusRequest request)
     {
-        try
-        {
-            var command = new UpdateTaskStatusCommand(taskId, request.Status);
-            var result = await _mediator.Send(command);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+        var command = new UpdateTaskStatusCommand(taskId, request.Status);
+        var result = await _mediator.Send(command);
+        return Ok(result);
     }
 
     /// <summary>

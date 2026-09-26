@@ -68,16 +68,9 @@ public class ProjectsController : ControllerBase
         if (currentRole == UserRole.Member.ToString())
             return Forbid();
 
-        try
-        {
-            var command = new UpdateProjectCommand(id, request.Name, request.Description);
-            var result = await _mediator.Send(command);
-            return Ok(result);
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+        var command = new UpdateProjectCommand(id, request.Name, request.Description);
+        var result = await _mediator.Send(command);
+        return Ok(result);
     }
 
     /// <summary>
@@ -92,16 +85,9 @@ public class ProjectsController : ControllerBase
         var currentRole = User.FindFirst("role")?.Value;
         if (currentRole == UserRole.Member.ToString())
             return Forbid();
-
-        try
-        {
-            await _mediator.Send(new DeleteProjectCommand(id));
-            return NoContent();
-        }
-        catch (KeyNotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
+            
+        await _mediator.Send(new DeleteProjectCommand(id));
+        return NoContent();
     }
 }
 public record UpdateProjectRequest(string Name, string Description);
