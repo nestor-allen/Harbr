@@ -1,6 +1,9 @@
+using FluentValidation;
 using Harbr.Infrastructure;
 using Harbr.API.Middleware;
+using Harbr.Application.Common.Behaviours;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using MediatR;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using System.Text;
@@ -34,8 +37,14 @@ builder.Services.AddAuthentication(options =>
 
 // MediatR
 builder.Services.AddMediatR(cfg =>
+{
     cfg.RegisterServicesFromAssembly(
-        typeof(Harbr.Application.Common.Interfaces.IAppDbContext).Assembly));
+        typeof(Harbr.Application.Common.Interfaces.IAppDbContext).Assembly);
+    cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehaviour<,>));
+});
+
+builder.Services.AddValidatorsFromAssembly(
+    typeof(Harbr.Application.Common.Interfaces.IAppDbContext).Assembly);
 
 // Controllers + Swagger
 builder.Services.AddControllers();
