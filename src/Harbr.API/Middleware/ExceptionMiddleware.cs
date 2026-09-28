@@ -1,3 +1,4 @@
+using FluentValidation;
 using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
@@ -32,22 +33,35 @@ public class ExceptionMiddleware
 
     private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        var (statusCode, title) = exception switch
+        var (statusCode, title, detail) = exception switch
         {
-            KeyNotFoundException => (HttpStatusCode.NotFound, "Resource not found"),
-            UnauthorizedAccessException => (HttpStatusCode.Unauthorized, "Unauthorized"),
-            InvalidOperationException => (HttpStatusCode.BadRequest, "Bad request"),
-            _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred")
+            ValidationException ve => (
+                HttpStatusCode.BadRequest,
+                "Validation failed",
+                string.Join(", ", ve.Errors.Select(e => e.ErrorMessage))),
+            KeyNotFoundException => (
+                HttpStatusCode.NotFound,
+                "Resource not found",
+                exception.Message),
+            UnauthorizedAccessException => (
+                HttpStatusCode.Unauthorized,
+                "Unauthorized",
+                exception.Message),
+            InvalidOperationException => (
+                HttpStatusCode.BadRequest,
+                "Bad request",
+                exception.Message),
+            _ => (
+                HttpStatusCode.InternalServerError,
+                "An unexpected error occurred",
+                "An unexpected error occurred. Please try again later.")
         };
 
         var problem = new ProblemDetails
         {
             Status = (int)statusCode,
             Title = title,
-            Detail = exception is not Exception { } e ||
-                     statusCode == HttpStatusCode.InternalServerError
-                ? "An unexpected error occurred. Please try again later."
-                : exception.Message,
+            Detail = detail,
             Instance = context.Request.Path
         };
 

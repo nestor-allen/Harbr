@@ -6,6 +6,7 @@ using Harbr.Infrastructure.Persistence.Configurations;
 using Harbr.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,6 +49,12 @@ public static class DependencyInjection
         services.Configure<ExternalApiOptions>(
             configuration.GetSection(ExternalApiOptions.SectionName));
         services.AddScoped<IEmailService, EmailService>();
+
+        // Redis
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.Configuration = configuration.GetConnectionString("Redis");
+        });
 
         return services;
     }
