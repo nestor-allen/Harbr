@@ -1,6 +1,7 @@
 using Harbr.Application.Common.Interfaces;
 using Harbr.Application.Projects.Commands.CreateProject;
 using Harbr.Domain.Entities;
+using MockQueryable.Moq;
 using Moq;
 using Shouldly;
 using Microsoft.EntityFrameworkCore;
@@ -49,13 +50,6 @@ public class CreateProjectCommandHandlerTests
 
     private static Mock<DbSet<T>> MockDbSet<T>(List<T> data) where T : class
     {
-        var queryable = data.AsQueryable();
-        var mockSet = new Mock<DbSet<T>>();
-        mockSet.As<IQueryable<T>>().Setup(m => m.Provider).Returns(queryable.Provider);
-        mockSet.As<IQueryable<T>>().Setup(m => m.Expression).Returns(queryable.Expression);
-        mockSet.As<IQueryable<T>>().Setup(m => m.ElementType).Returns(queryable.ElementType);
-        mockSet.As<IQueryable<T>>().Setup(m => m.GetEnumerator()).Returns(queryable.GetEnumerator());
-        mockSet.Setup(m => m.Add(It.IsAny<T>())).Callback<T>(data.Add);
-        return mockSet;
+        return data.BuildMockDbSet();
     }
 }

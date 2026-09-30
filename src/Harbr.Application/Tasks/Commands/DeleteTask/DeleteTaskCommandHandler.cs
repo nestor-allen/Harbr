@@ -1,9 +1,8 @@
 using Harbr.Application.Common.Interfaces;
-using Harbr.Application.Tasks.Commands.DeleteTask;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
-namespace Harbr.Application.Tasks.Comamnds.DeleteTask;
+namespace Harbr.Application.Tasks.Commands.DeleteTask;
 
 public class DeleteTaskCommandHandler : IRequestHandler<DeleteTaskCommand>
 {
