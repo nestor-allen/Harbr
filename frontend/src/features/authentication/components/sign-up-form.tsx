@@ -1,0 +1,205 @@
+import { zodResolver } from "@hookform/resolvers/zod"
+import axios from "axios"
+import { Link } from "react-router-dom"
+import { useForm } from "react-hook-form"
+import * as z from "zod"
+
+import { Button } from "@/components/ui/button"
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card"
+import {
+    Field,
+    FieldDescription,
+    FieldError,
+    FieldGroup,
+    FieldLabel,
+    FieldSet,
+} from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { signUp } from "../api/sign-up"
+
+const formSchema = z.object({
+    companyName: z
+        .string()
+        .min(2, "Company name must be at least 2 characters."),
+    subdomain: z
+        .string()
+        .min(2, "Subdomain must be at least 2 characters.")
+        .regex(
+            /^[a-z0-9]+(-[a-z0-9]+)*$/,
+            "Use lowercase letters, numbers, and single hyphens only."
+        ),
+    adminEmail: z.email("Enter a valid email address."),
+    adminPassword: z.string().min(8, "Password must be at least 8 characters."),
+})
+
+type signUpValues = z.infer<typeof formSchema>
+
+function slugify(value: string) {
+    return value
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+}
+
+export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        setError,
+        formState: { errors, isSubmitting, dirtyFields },
+    } = useForm<signUpValues>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            companyName: "",
+            subdomain: "",
+            adminEmail: "",
+            adminPassword: "",
+        },
+    })
+
+    async function onSubmit(data: signUpValues) {
+        try {
+            await signUp(data)
+            onSuccess?.()
+        } catch (err) {
+            if (axios.isAxiosError(err)) {
+                if (err.response?.status === 409) {
+                    setError("subdomain", {
+                        message:
+                            "That subdomain is already taken. Try a different company name.",
+                    })
+                    return
+                }
+                const title = err.response?.data?.title
+                if (typeof title === "string") {
+                    setError("root", { message: title })
+                    return
+                }
+            }
+            setError("root", {
+                message: "Something went wrong. Please try again.",
+            })
+        }
+    }
+
+    return (
+        <Card className="w-full max-w-sm">
+            <CardHeader>
+                <CardTitle>Create your workspace</CardTitle>
+                <CardDescription>
+                    Enter your company details to get started. You'll be the
+                    admin.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <form id="form-signup" onSubmit={handleSubmit(onSubmit)}>
+                    <FieldSet className="w-fill max-w-sm">
+                        <FieldGroup>
+                            <Field data-invalid={!!errors.companyName}>
+                                <FieldLabel htmlFor="companyName">
+                                    Company name
+                                </FieldLabel>
+                                <Input
+                                    {...register("companyName")}
+                                    id="companyName"
+                                    placeholder="Acme Corp"
+                                    autoComplete="organization"
+                                    aria-invalid={!!errors.companyName}
+                                    onChange={(e) => {
+                                        register("companyName").onChange(e)
+                                        if (!dirtyFields.subdomain) {
+                                            setValue(
+                                                "subdomain",
+                                                slugify(e.target.value),
+                                                { shouldValidate: true }
+                                            )
+                                        }
+                                    }}
+                                />
+                                <FieldError errors={[errors.companyName]} />
+                            </Field>
+    
+                            <Field data-invalid={!!errors.subdomain}>
+                                <FieldLabel htmlFor="subdomain">Subdomain</FieldLabel>
+                                    <Input
+                                        {...register("subdomain")}
+                                        id="subdomain"
+                                        placeholder="acme-corp"
+                                        autoComplete="off"
+                                        aria-invalid={!!errors.subdomain}
+                                    />
+                                <FieldDescription>
+                                    Auto-generated from company name. You can edit
+                                    it.
+                                </FieldDescription>
+                                <FieldError errors={[errors.subdomain]} />
+                            </Field>
+    
+                            <Field data-invalid={!!errors.adminEmail}>
+                                <FieldLabel htmlFor="adminEmail">Work email</FieldLabel>
+                                <Input
+                                    {...register("adminEmail")}
+                                    id="adminEmail"
+                                    type="email"
+                                    placeholder="janedoe@acme.com"
+                                    autoComplete="email"
+                                    aria-invalid={!!errors.adminEmail}
+                                />
+                                <FieldError errors={[errors.adminEmail]} />
+                            </Field>
+    
+                            <Field data-invalid={!!errors.adminPassword}>
+                                <FieldLabel htmlFor="adminPassword">Password</FieldLabel>
+                                <Input
+                                    {...register("adminPassword")}
+                                    id="adminPassword"
+                                    type="password"
+                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    aria-invalid={!!errors.adminPassword}
+                                />
+                                <FieldError errors={[errors.adminPassword]} />
+                            </Field>
+                        </FieldGroup>
+    
+                        <FieldGroup>
+                            {errors.root && (
+                                <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
+                                    {errors.root.message}
+                                </p>
+                            )}
+                            <Field orientation="horizontal">
+                                <Button
+                                    type="submit"
+                                    className="w-full"
+                                    disabled={isSubmitting}
+                                >
+                                    {isSubmitting
+                                        ? "Creating workspace..."
+                                        : "Create workspace"}
+                                </Button>
+                            </Field>
+                            <p className="text-center text-sm text-muted-foreground">
+                                Already have an account?{" "}
+                                <Link
+                                    to="/login"
+                                    className="font-medium text-indigo-600 hover:underline"
+                                >
+                                    Sign in
+                                </Link>
+                            </p>
+                        </FieldGroup>
+                    </FieldSet>
+                </form>
+            </CardContent>
+        </Card>
+    )
+}

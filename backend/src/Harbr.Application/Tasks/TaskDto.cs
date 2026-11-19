@@ -12,5 +12,6 @@ public record TaskDto(
     DateTime? DueDate,
     bool IsCompleted,
     DateTime CreatedAt,
-    DateTime UpdatedAt
+    DateTime UpdatedAt,
+    Guid ProjectId
 );

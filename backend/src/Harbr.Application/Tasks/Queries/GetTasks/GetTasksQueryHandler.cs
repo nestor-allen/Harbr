@@ -53,7 +53,8 @@ public class GetTasksQueryHandler
                 t.DueDate,
                 t.IsCompleted,
                 t.CreatedAt,
-                t.UpdatedAt))
+                t.UpdatedAt,
+                t.ProjectId))
             .ToListAsync(cancellationToken);
 
         return new GetTasksResult(tasks, totalCount, request.Page, request.PageSize);
