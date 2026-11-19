@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button"
-import axios from "axios"
 import {
     Card,
     CardContent,
@@ -13,40 +12,56 @@ import {
     FieldGroup,
     FieldLabel,
     FieldSet,
+    FieldError
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { useAuthStore } from "../store/auth-store"
-import { useState } from "react"
-import { login } from "../api/login"
+import z from "zod"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { login } from "../api/login.ts"
+import axios from "axios"
+import { useAuthStore } from "../store/auth-store.ts"
+
+
+
+const formSchema = z.object({
+    email: z.email(),
+    password: z.string().min(8)
+})
+
+type loginValues = z.infer<typeof formSchema>
+
 
 export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     const setAuth = useAuthStore((s) => s.setAuth)
 
-    const [email, setEmail] = useState("")
-    const [password, setPassword] = useState("")
-    const [error, setError] = useState("")
-    const [loading, setLoading] = useState(false)
+    const {
+        register,
+        handleSubmit,
+        setError,
+        formState: { errors, isSubmitting},
+    } = useForm<loginValues>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            email: "",
+            password: "",
+        }
+    })
 
-    async function handleSubmit(e: React.FormEvent) {
-        e.preventDefault()
-        setError("")
-        setLoading(true)
+    async function onSubmit(data: loginValues) {
 
         try {
-            const { token, userId, tenantId, role } = await login({
-                email,
-                password,
-            })
-            setAuth(token, { userId, email, tenantId, role })
+            const { token, userId, tenantId, role } = await login(data)
+            setAuth(token, { userId, email: data.email, tenantId, role })
             onSuccess?.()
         } catch (err) {
-            if (axios.isAxiosError(err) && err.response?.status === 401) {
-                setError("Invalid email or password.")
-            } else {
-                setError("Something went wrong. Please try again.")
+            if (axios.isAxiosError(err)) {
+                const title = err.response?.data?.title
+                if (typeof title === "string") {
+                    setError("root", { message: title })
+                    return
+                }
             }
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -59,7 +74,7 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form onSubmit={handleSubmit}>
+                <form onSubmit={handleSubmit(onSubmit)}>
                     <FieldSet className="w-fill max-w-sm">
                         <FieldGroup>
                             <Field>
@@ -68,14 +83,14 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
                                     Enter in your email.
                                 </FieldDescription>
                                 <Input
+                                    {...register("email")}
                                     id="email"
                                     type="email"
                                     autoComplete="email"
-                                    placeholder="you@company.com"
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    required
+                                    placeholder="janedoe@company.com"
                                 />
+                                <FieldError errors={[errors.email]} />
+
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor="password">
@@ -85,27 +100,26 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
                                     Enter in your password.
                                 </FieldDescription>
                                 <Input
+                                    {...register("password")}
                                     id="password"
                                     type="password"
                                     autoComplete="current-password"
                                     placeholder="••••••••"
-                                    value={password}
-                                    onChange={(e) =>
-                                        setPassword(e.target.value)
-                                    }
-                                    required
                                 />
+                                <FieldError errors={[errors.password]} />
                             </Field>
                         </FieldGroup>
                         <FieldGroup>
-                            {error && (
+                            {errors.root && (
                                 <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                                    {error}
+                                    {errors.root.message}
                                 </p>
                             )}
                             <Field orientation="horizontal">
-                                <Button type="submit" disabled={loading}>
-                                    {loading ? "Signing in..." : "Submit"}
+                                <Button type="submit" disabled={isSubmitting}>
+                                    {isSubmitting
+                                        ? "Signing in..."
+                                        : "Submit"}
                                 </Button>
                             </Field>
                         </FieldGroup>

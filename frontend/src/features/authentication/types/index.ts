@@ -16,3 +16,10 @@ export interface LoginResponse {
   tenantId: string
   role: string
 }
+
+export interface SignUpInput {
+  companyName: string,
+  subdomain: string,
+  adminEmail: string,
+  adminPassword: string,
+}

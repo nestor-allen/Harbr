@@ -3,10 +3,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { useAuthStore } from "./features/authentication/store/auth-store.ts"
 import Login from "./app/auth/login.tsx"
+import SignUp from "./app/auth/sign-up.tsx"
 
 // TODO: Move these inline components into their own files under a /pages or /features directory
 const Landing = () => <div>Landing</div>
-const Register = () => <div>Register</div>
 const Dashboard = () => <div>Dashboard</div>
 const ProjectDetail = () => <div>Project Detail</div>
 const Settings = () => <div>Settings</div>
@@ -28,7 +28,7 @@ export function App() {
             {/* Public Routes */}
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+            <Route path="/signup" element={<SignUp />} />
 
             {/* Protected Routes */}
             <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
