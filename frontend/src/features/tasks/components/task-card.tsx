@@ -4,10 +4,15 @@ import { Card, CardContent } from "@/components/ui/card"
 import { formatDate } from "@/lib/format"
 import { PriorityLabel, TaskPriority, type Task } from "@/types/api"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { useUsers } from "../api/get-users"
 
 export function TaskCardContent({ task }: { task: Task }) {
     const userId = useAuthStore((s) => s.user?.userId)
+    const { data: users } = useUsers()
+
     const isMine = !!task.assignedTo && task.assignedTo === userId
+    const assignee = users?.find((u) => u.userId === task.assignedTo)
+    const assigneeName = isMine ? "You" : assignee?.email.split("@")[0]
 
     return (
         <Card className="gap-0 py-3 shadow-sm">
@@ -29,7 +34,7 @@ export function TaskCardContent({ task }: { task: Task }) {
                         >
                             {PriorityLabel[task.priority]}
                         </Badge>
-                        {isMine && <Badge variant="outline">You</Badge>}
+                        {assigneeName && <Badge variant="outline">{assigneeName}</Badge>}
                     </div>
                     {task.dueDate && (
                         <span className="text-xs text-muted-foreground">

@@ -5,6 +5,12 @@ export interface User {
     role: string
 }
 
+export interface TenantUser {
+    userId: string
+    email: string
+    role: string
+}
+
 export const TaskStatus = { Todo: 0, InProgress: 1, Done: 2 } as const
 export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
 

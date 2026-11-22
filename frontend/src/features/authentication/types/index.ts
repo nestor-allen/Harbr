@@ -14,6 +14,7 @@ export interface LoginResponse {
   token: string
   userId: string
   tenantId: string
+  email: string
   role: string
 }
 

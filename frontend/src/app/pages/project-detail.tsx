@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { Link, Navigate, useParams } from "react-router-dom"
+import { Navigate, useNavigate, useParams } from "react-router-dom"
 import { AppLayout } from "@/components/layout/app-layout"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -8,6 +8,7 @@ import { Board } from "@/features/tasks/components/board"
 import { CreateTaskDialog } from "@/features/tasks/components/create-task-dialog"
 
 export default function ProjectDetail() {
+    const navigate = useNavigate()
     const { id } = useParams<{ id: string }>()
     const [createOpen, setCreateOpen] = useState(false)
     const { data: projects } = useProjects()
@@ -23,8 +24,10 @@ export default function ProjectDetail() {
                     <Button
                         variant="ghost"
                         size="sm"
-                        render={<Link to="/dashboard">Back</Link>}
-                    />
+                        onClick={() => navigate("/dashboard")}
+                    >
+                        Back
+                    </Button>
 
                     <Separator orientation="vertical" className="h-6" />
                     <div>

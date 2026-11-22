@@ -31,13 +31,13 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { getErrorMessage } from "@/lib/errors"
+import { toIsoDate } from "@/lib/format"
 import type { Task, TaskPriority } from "@/types/api"
+import { useAssignTask } from "../api/assign-task"
 import { useDeleteTask } from "../api/delete-task"
 import { useUpdateTask } from "../api/update-task"
+import { AssigneeSelect } from "./assignee-select"
 import { PrioritySelect } from "./priority-select"
-import { toIsoDate } from "@/lib/format"
-import { useAuthStore } from "@/features/authentication/store/auth-store"
-import { useAssignTask } from "../api/assign-task"
 
 const schema = z.object({
     title: z
@@ -74,16 +74,8 @@ export function EditTaskDialog({ task, projectId, onOpenChange }: Props) {
     const deleteTask = useDeleteTask(projectId)
     const [deleteError, setDeleteError] = useState<string | null>(null)
 
-    const userId = useAuthStore((s) => s.user?.userId)
     const assignTask = useAssignTask(projectId)
     const [assignError, setAssignError] = useState<string | null>(null)
-
-    const isMine = !!task?.assignedTo && task.assignedTo === userId
-    const assigneeLabel = !task?.assignedTo
-        ? "Unassigned"
-        : isMine
-          ? "Assigned to you"
-          : "Assigned to a teammate"
 
     // Memoized so the form only re-syncs when a different task is opened.
     const values = useMemo(
@@ -204,25 +196,15 @@ export function EditTaskDialog({ task, projectId, onOpenChange }: Props) {
                         </Field>
 
                         <Field>
-                            <FieldLabel>Assignee</FieldLabel>
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="text-sm text-muted-foreground">
-                                    {assigneeLabel}
-                                </span>
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    disabled={assignTask.isPending || !userId}
-                                    onClick={() =>
-                                        handleAssign(
-                                            isMine ? null : (userId ?? null)
-                                        )
-                                    }
-                                >
-                                    {isMine ? "Unassign" : "Assign to me"}
-                                </Button>
-                            </div>
+                            <FieldLabel htmlFor="edit-assignee">
+                                Assignee
+                            </FieldLabel>
+                            <AssigneeSelect
+                                id="edit-assignee"
+                                value={task?.assignedTo ?? null}
+                                onChange={handleAssign}
+                                disabled={assignTask.isPending}
+                            />
                         </Field>
 
                         <FormError

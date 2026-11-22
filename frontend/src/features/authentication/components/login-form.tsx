@@ -12,7 +12,7 @@ import {
     FieldGroup,
     FieldLabel,
     FieldSet,
-    FieldError
+    FieldError,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import z from "zod"
@@ -22,15 +22,12 @@ import { login } from "../api/login"
 import axios from "axios"
 import { useAuthStore } from "../store/auth-store"
 
-
-
 const formSchema = z.object({
     email: z.email("Enter your email address."),
-    password: z.string().min(1, "Enter your password.")
+    password: z.string().min(1, "Enter your password."),
 })
 
 type loginValues = z.infer<typeof formSchema>
-
 
 export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
     const setAuth = useAuthStore((s) => s.setAuth)
@@ -39,20 +36,19 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         register,
         handleSubmit,
         setError,
-        formState: { errors, isSubmitting},
+        formState: { errors, isSubmitting },
     } = useForm<loginValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             email: "",
             password: "",
-        }
+        },
     })
 
     async function onSubmit(data: loginValues) {
-
         try {
-            const { token, userId, tenantId, role } = await login(data)
-            setAuth(token, { userId, email: data.email, tenantId, role })
+            const { token, userId, tenantId, email, role } = await login(data)
+            setAuth(token, { userId, email, tenantId, role })
             onSuccess?.()
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -90,7 +86,6 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
                                     placeholder="janedoe@company.com"
                                 />
                                 <FieldError errors={[errors.email]} />
-
                             </Field>
                             <Field>
                                 <FieldLabel htmlFor="password">
@@ -117,9 +112,7 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
                             )}
                             <Field orientation="horizontal">
                                 <Button type="submit" disabled={isSubmitting}>
-                                    {isSubmitting
-                                        ? "Signing in..."
-                                        : "Submit"}
+                                    {isSubmitting ? "Signing in..." : "Submit"}
                                 </Button>
                             </Field>
                         </FieldGroup>

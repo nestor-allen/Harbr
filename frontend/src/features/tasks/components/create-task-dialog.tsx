@@ -12,12 +12,18 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+    Field,
+    FieldError,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { getErrorMessage } from "@/lib/errors"
 import { toIsoDate } from "@/lib/format"
 import { TaskPriority } from "@/types/api"
 import { useCreateTask } from "../api/create-task"
+import { AssigneeSelect } from "./assignee-select"
 import { PrioritySelect } from "./priority-select"
 
 const schema = z.object({
@@ -26,9 +32,12 @@ const schema = z.object({
         .trim()
         .min(1, "Title is required.")
         .max(100, "Title must be at most 100 characters."),
-    description: z.string().max(500, "Description must be at most 500 characters."),
+    description: z
+        .string()
+        .max(500, "Description must be at most 500 characters."),
     priority: z.enum(["0", "1", "2"]),
     dueDate: z.string(), // "" or YYYY-MM-DD
+    assignedTo: z.string().nullable(),
 })
 
 type Values = z.infer<typeof schema>
@@ -56,6 +65,7 @@ export function CreateTaskDialog({ open, onOpenChange, projectId }: Props) {
             description: "",
             priority: String(TaskPriority.Medium) as Values["priority"],
             dueDate: "",
+            assignedTo: null,
         },
     })
 
@@ -71,6 +81,7 @@ export function CreateTaskDialog({ open, onOpenChange, projectId }: Props) {
                 description: data.description,
                 priority: Number(data.priority) as TaskPriority,
                 dueDate: toIsoDate(data.dueDate),
+                assignedTo: data.assignedTo,
             })
             handleOpenChange(false)
         } catch (err) {
@@ -83,7 +94,9 @@ export function CreateTaskDialog({ open, onOpenChange, projectId }: Props) {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>New task</DialogTitle>
-                    <DialogDescription>Add a task to this project.</DialogDescription>
+                    <DialogDescription>
+                        Add a task to this project.
+                    </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -101,7 +114,9 @@ export function CreateTaskDialog({ open, onOpenChange, projectId }: Props) {
                         </Field>
 
                         <Field data-invalid={!!errors.description}>
-                            <FieldLabel htmlFor="task-description">Description</FieldLabel>
+                            <FieldLabel htmlFor="task-description">
+                                Description
+                            </FieldLabel>
                             <Input
                                 {...register("description")}
                                 id="task-description"
@@ -113,7 +128,9 @@ export function CreateTaskDialog({ open, onOpenChange, projectId }: Props) {
                         </Field>
 
                         <Field>
-                            <FieldLabel htmlFor="task-priority">Priority</FieldLabel>
+                            <FieldLabel htmlFor="task-priority">
+                                Priority
+                            </FieldLabel>
                             <Controller
                                 name="priority"
                                 control={control}
@@ -129,7 +146,28 @@ export function CreateTaskDialog({ open, onOpenChange, projectId }: Props) {
 
                         <Field>
                             <FieldLabel htmlFor="task-due">Due date</FieldLabel>
-                            <Input {...register("dueDate")} id="task-due" type="date" />
+                            <Input
+                                {...register("dueDate")}
+                                id="task-due"
+                                type="date"
+                            />
+                        </Field>
+
+                        <Field>
+                            <FieldLabel htmlFor="task-assignee">
+                                Assignee
+                            </FieldLabel>
+                            <Controller
+                                name="assignedTo"
+                                control={control}
+                                render={({ field }) => (
+                                    <AssigneeSelect
+                                        id="task-assignee"
+                                        value={field.value}
+                                        onChange={field.onChange}
+                                    />
+                                )}
+                            />
                         </Field>
 
                         <FormError message={errors.root?.message} />
