@@ -1,0 +1,74 @@
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { useProjects } from "../api/get-projects"
+import { CreateProjectDialog } from "./create-project-dialog"
+import { ProjectCard } from "./project-card"
+
+export function ProjectList() {
+    const { data: projects, isLoading, isError, refetch } = useProjects()
+    const [createOpen, setCreateOpen] = useState(false)
+
+    return (
+        <section className="flex flex-col gap-4" aria-labelledby="projects-heading">
+            <div className="flex items-center justify-between">
+                <h3 id="projects-heading" className="text-base font-semibold">
+                    Projects
+                </h3>
+                <Button size="sm" onClick={() => setCreateOpen(true)}>
+                    + New project
+                </Button>
+            </div>
+
+            {isLoading && (
+                <div className="flex flex-col gap-3" aria-busy="true">
+                    {[0, 1, 2].map((i) => (
+                        <Skeleton key={i} className="h-36 rounded-xl" />
+                    ))}
+                </div>
+            )}
+
+            {isError && (
+                <Card>
+                    <CardContent className="text-center">
+                        <p className="text-sm text-muted-foreground">
+                            Couldn't load your projects.
+                        </p>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="mt-4"
+                            onClick={() => refetch()}
+                        >
+                            Try again
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
+
+            {projects && projects.length === 0 && (
+                <Card>
+                    <CardContent className="py-4 text-center">
+                        <p className="text-sm text-muted-foreground">No projects yet.</p>
+                        <Button size="sm" className="mt-4" onClick={() => setCreateOpen(true)}>
+                            Create your first project
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
+
+            {projects && projects.length > 0 && (
+                <ul className="flex flex-col gap-3">
+                    {projects.map((project) => (
+                        <li key={project.id}>
+                            <ProjectCard project={project} />
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+        </section>
+    )
+}
