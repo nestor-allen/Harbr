@@ -3,25 +3,34 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDate } from "@/lib/format"
 import { PriorityLabel, TaskPriority, type Task } from "@/types/api"
+import { useAuthStore } from "@/features/authentication/store/auth-store"
 
 export function TaskCardContent({ task }: { task: Task }) {
+    const userId = useAuthStore((s) => s.user?.userId)
+    const isMine = !!task.assignedTo && task.assignedTo === userId
+
     return (
         <Card className="gap-0 py-3 shadow-sm">
             <CardContent className="px-3">
-                <p className="text-sm font-medium leading-snug">{task.title}</p>
+                <p className="text-sm leading-snug font-medium">{task.title}</p>
                 {task.description && (
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
                         {task.description}
                     </p>
                 )}
                 <div className="mt-3 flex items-center justify-between">
-                    <Badge
-                        variant={
-                            task.priority === TaskPriority.High ? "destructive" : "secondary"
-                        }
-                    >
-                        {PriorityLabel[task.priority]}
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                        <Badge
+                            variant={
+                                task.priority === TaskPriority.High
+                                    ? "destructive"
+                                    : "secondary"
+                            }
+                        >
+                            {PriorityLabel[task.priority]}
+                        </Badge>
+                        {isMine && <Badge variant="outline">You</Badge>}
+                    </div>
                     {task.dueDate && (
                         <span className="text-xs text-muted-foreground">
                             {formatDate(task.dueDate)}
@@ -55,7 +64,7 @@ export function DraggableTaskCard({ task, onSelect }: DraggableTaskCardProps) {
                 listeners?.onKeyDown?.(e)
                 if (e.key === "Enter") onSelect(task)
             }}
-            className={`touch-none cursor-grab rounded-xl transition hover:[&>div]:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing ${
+            className={`cursor-grab touch-none rounded-xl transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing hover:[&>div]:border-primary/40 ${
                 isDragging ? "opacity-40" : ""
             }`}
         >

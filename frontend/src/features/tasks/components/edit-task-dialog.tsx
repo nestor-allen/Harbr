@@ -36,6 +36,8 @@ import { useDeleteTask } from "../api/delete-task"
 import { useUpdateTask } from "../api/update-task"
 import { PrioritySelect } from "./priority-select"
 import { toIsoDate } from "@/lib/format"
+import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { useAssignTask } from "../api/assign-task"
 
 const schema = z.object({
     title: z
@@ -72,10 +74,22 @@ export function EditTaskDialog({ task, projectId, onOpenChange }: Props) {
     const deleteTask = useDeleteTask(projectId)
     const [deleteError, setDeleteError] = useState<string | null>(null)
 
+    const userId = useAuthStore((s) => s.user?.userId)
+    const assignTask = useAssignTask(projectId)
+    const [assignError, setAssignError] = useState<string | null>(null)
+
+    const isMine = !!task?.assignedTo && task.assignedTo === userId
+    const assigneeLabel = !task?.assignedTo
+        ? "Unassigned"
+        : isMine
+          ? "Assigned to you"
+          : "Assigned to a teammate"
+
     // Memoized so the form only re-syncs when a different task is opened.
     const values = useMemo(
         () => (task ? toFormValues(task) : undefined),
-        [task]
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [task?.id]
     )
 
     const {
@@ -97,8 +111,8 @@ export function EditTaskDialog({ task, projectId, onOpenChange }: Props) {
                 title: data.title,
                 description: data.description,
                 priority: Number(data.priority) as TaskPriority,
-                status: task.status,
                 dueDate: toIsoDate(data.dueDate),
+                assignedTo: task.assignedTo,
             })
             onOpenChange(false)
         } catch (err) {
@@ -114,6 +128,16 @@ export function EditTaskDialog({ task, projectId, onOpenChange }: Props) {
             onOpenChange(false)
         } catch (err) {
             setDeleteError(getErrorMessage(err))
+        }
+    }
+
+    async function handleAssign(assignedTo: string | null) {
+        if (!task) return
+        setAssignError(null)
+        try {
+            await assignTask.mutateAsync({ taskId: task.id, assignedTo })
+        } catch (err) {
+            setAssignError(getErrorMessage(err))
         }
     }
 
@@ -179,8 +203,34 @@ export function EditTaskDialog({ task, projectId, onOpenChange }: Props) {
                             />
                         </Field>
 
+                        <Field>
+                            <FieldLabel>Assignee</FieldLabel>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm text-muted-foreground">
+                                    {assigneeLabel}
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={assignTask.isPending || !userId}
+                                    onClick={() =>
+                                        handleAssign(
+                                            isMine ? null : (userId ?? null)
+                                        )
+                                    }
+                                >
+                                    {isMine ? "Unassign" : "Assign to me"}
+                                </Button>
+                            </div>
+                        </Field>
+
                         <FormError
-                            message={errors.root?.message ?? deleteError}
+                            message={
+                                errors.root?.message ??
+                                deleteError ??
+                                assignError
+                            }
                         />
                     </FieldGroup>
 
