@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { signUp } from "../api/sign-up"
+import { FormError } from "@/components/form-error"
 
 const formSchema = z.object({
     companyName: z
@@ -38,7 +39,7 @@ const formSchema = z.object({
     adminPassword: z.string().min(8, "Password must be at least 8 characters."),
 })
 
-type signUpValues = z.infer<typeof formSchema>
+type SignUpValues = z.infer<typeof formSchema>
 
 function slugify(value: string) {
     return value
@@ -55,7 +56,7 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
         setValue,
         setError,
         formState: { errors, isSubmitting, dirtyFields },
-    } = useForm<signUpValues>({
+    } = useForm<SignUpValues>({
         resolver: zodResolver(formSchema),
         defaultValues: {
             companyName: "",
@@ -65,7 +66,10 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
         },
     })
 
-    async function onSubmit(data: signUpValues) {
+    // Register once so we can wrap its onChange for the slug auto-fill.
+    const companyName = register("companyName")
+
+    async function onSubmit(data: SignUpValues) {
         try {
             await signUp(data)
             onSuccess?.()
@@ -100,21 +104,25 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <form id="form-signup" onSubmit={handleSubmit(onSubmit)}>
-                    <FieldSet className="w-fill max-w-sm">
+                <form
+                    id="form-signup"
+                    onSubmit={handleSubmit(onSubmit)}
+                    noValidate
+                >
+                    <FieldSet className="w-full max-w-sm">
                         <FieldGroup>
                             <Field data-invalid={!!errors.companyName}>
                                 <FieldLabel htmlFor="companyName">
                                     Company name
                                 </FieldLabel>
                                 <Input
-                                    {...register("companyName")}
+                                    {...companyName}
                                     id="companyName"
                                     placeholder="Acme Corp"
                                     autoComplete="organization"
                                     aria-invalid={!!errors.companyName}
                                     onChange={(e) => {
-                                        register("companyName").onChange(e)
+                                        companyName.onChange(e)
                                         if (!dirtyFields.subdomain) {
                                             setValue(
                                                 "subdomain",
@@ -126,25 +134,29 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                 />
                                 <FieldError errors={[errors.companyName]} />
                             </Field>
-    
+
                             <Field data-invalid={!!errors.subdomain}>
-                                <FieldLabel htmlFor="subdomain">Subdomain</FieldLabel>
-                                    <Input
-                                        {...register("subdomain")}
-                                        id="subdomain"
-                                        placeholder="acme-corp"
-                                        autoComplete="off"
-                                        aria-invalid={!!errors.subdomain}
-                                    />
+                                <FieldLabel htmlFor="subdomain">
+                                    Subdomain
+                                </FieldLabel>
+                                <Input
+                                    {...register("subdomain")}
+                                    id="subdomain"
+                                    placeholder="acme-corp"
+                                    autoComplete="off"
+                                    aria-invalid={!!errors.subdomain}
+                                />
                                 <FieldDescription>
-                                    Auto-generated from company name. You can edit
-                                    it.
+                                    Auto-generated from company name. You can
+                                    edit it.
                                 </FieldDescription>
                                 <FieldError errors={[errors.subdomain]} />
                             </Field>
-    
+
                             <Field data-invalid={!!errors.adminEmail}>
-                                <FieldLabel htmlFor="adminEmail">Work email</FieldLabel>
+                                <FieldLabel htmlFor="adminEmail">
+                                    Work email
+                                </FieldLabel>
                                 <Input
                                     {...register("adminEmail")}
                                     id="adminEmail"
@@ -155,9 +167,11 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                 />
                                 <FieldError errors={[errors.adminEmail]} />
                             </Field>
-    
+
                             <Field data-invalid={!!errors.adminPassword}>
-                                <FieldLabel htmlFor="adminPassword">Password</FieldLabel>
+                                <FieldLabel htmlFor="adminPassword">
+                                    Password
+                                </FieldLabel>
                                 <Input
                                     {...register("adminPassword")}
                                     id="adminPassword"
@@ -169,13 +183,9 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                 <FieldError errors={[errors.adminPassword]} />
                             </Field>
                         </FieldGroup>
-    
+
                         <FieldGroup>
-                            {errors.root && (
-                                <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                                    {errors.root.message}
-                                </p>
-                            )}
+                            <FormError message={errors.root?.message} />
                             <Field orientation="horizontal">
                                 <Button
                                     type="submit"
@@ -189,12 +199,14 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                             </Field>
                             <p className="text-center text-sm text-muted-foreground">
                                 Already have an account?{" "}
-                                <Link
-                                    to="/login"
-                                    className="font-medium text-indigo-600 hover:underline"
+                                <Button
+                                    variant="link"
+                                    className="h-auto p-0"
+                                    nativeButton={false}
+                                    render={<Link to="/login" />}
                                 >
                                     Sign in
-                                </Link>
+                                </Button>
                             </p>
                         </FieldGroup>
                     </FieldSet>

@@ -18,15 +18,15 @@ import { Input } from "@/components/ui/input"
 import z from "zod"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { login } from "../api/login.ts"
+import { login } from "../api/login"
 import axios from "axios"
-import { useAuthStore } from "../store/auth-store.ts"
+import { useAuthStore } from "../store/auth-store"
 
 
 
 const formSchema = z.object({
-    email: z.email(),
-    password: z.string().min(8)
+    email: z.email("Enter your email address."),
+    password: z.string().min(1, "Enter your password.")
 })
 
 type loginValues = z.infer<typeof formSchema>
