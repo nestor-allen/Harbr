@@ -1,54 +1,60 @@
 export interface User {
-    userId: string;
-    email: string;
-    tenantId: string;
-    role: string;
+    userId: string
+    email: string
+    tenantId: string
+    role: string
+}
+
+export const TaskStatus = { Todo: 0, InProgress: 1, Done: 2 } as const
+export type TaskStatus = (typeof TaskStatus)[keyof typeof TaskStatus]
+
+export const TaskPriority = { Low: 0, Medium: 1, High: 2 } as const
+export type TaskPriority = (typeof TaskPriority)[keyof typeof TaskPriority]
+
+export const StatusLabel: Record<TaskStatus, string> = {
+    [TaskStatus.Todo]: "Todo",
+    [TaskStatus.InProgress]: "In Progress",
+    [TaskStatus.Done]: "Done",
+}
+
+export const PriorityLabel: Record<TaskPriority, string> = {
+    [TaskPriority.Low]: "Low",
+    [TaskPriority.Medium]: "Medium",
+    [TaskPriority.High]: "High",
 }
 
 export interface Project {
-    id: string;
-    name: string;
-    description: string;
-    createdAt: string;
-    taskCount: number;
-    todoCount: number;
-    inProgressCount: number;
-    doneCount: number;
+    id: string
+    name: string
+    description: string
+    createdAt: string
+    taskCount: number
+    todoCount: number
+    inProgressCount: number
+    doneCount: number
 }
 
 export interface Task {
-    id: string;
+    id: string
     title: string
-    description: string;
-    status: 0 | 1 | 2;
-    priority: 0 | 1 | 2;
-    assignedTo: string | null;
-    dueDate: string | null;
-    isCompleted: boolean;
-    createdAt: string;
-    updatedAt: string;
-    projectId: string;
+    description: string
+    status: TaskStatus
+    priority: TaskPriority
+    assignedTo: string | null
+    dueDate: string | null
+    isCompleted: boolean
+    createdAt: string
+    updatedAt: string
+    projectId: string
 }
 
 export interface MyTask {
-    id: string;
-    title: string;
-    description: string;
-    status: 0 | 1 | 2;
-    priority: 0 | 1 | 2;
-    dueDate: string | null;
-    projectId: string;
-    isOverdue: boolean;
+    id: string
+    title: string
+    description: string
+    status: TaskStatus
+    priority: TaskPriority
+    dueDate: string | null
+    projectId: string
+    isOverdue: boolean
 }
-
-export const StatusLabel: Record<number, string> = {
-  0: 'Todo',
-  1: 'In Progress',
-  2: 'Done',
-};
-
-export const PriorityLabel: Record<number, string> = {
-  0: 'Low',
-  1: 'Medium',
-  2: 'High',
-};
