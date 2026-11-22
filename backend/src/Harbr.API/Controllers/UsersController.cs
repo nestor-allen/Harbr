@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Harbr.Application.Users.Commands.InviteUser;
 using Harbr.Application.Users.Commands.AcceptInvite;
+using Harbr.Application.Users.Queries.GetUsers;
 
 namespace Harbr.API.Controllers;
 
@@ -90,6 +91,17 @@ public class UsersController : ControllerBase
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Returns all users in the current tenant
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetUsers()
+    {
+        var result = await _mediator.Send(new GetUsersQuery());
+        return Ok(result);
     }
 }
 

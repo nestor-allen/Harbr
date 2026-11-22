@@ -9,9 +9,9 @@ public record LoginUserResult(
     string? Token,
     string? Email,
     string? Role,
+    string? UserId,
     Guid TenantId,
     string? Error);
-
 public record UserResult(
     string UserId,
     string Email,

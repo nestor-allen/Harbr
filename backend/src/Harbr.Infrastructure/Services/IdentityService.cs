@@ -49,12 +49,12 @@ public class IdentityService : IIdentityService
         var user = await _userManager.FindByEmailAsync(email);
 
         if (user is null)
-            return new LoginUserResult(false, null, null, null, Guid.Empty, "Invalid credentials");
+            return new LoginUserResult(false, null, null, null, null, Guid.Empty, "Invalid credentials");
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, password, false);
 
         if (!result.Succeeded)
-            return new LoginUserResult(false, null, null, null, Guid.Empty, "Invalid credentials");
+            return new LoginUserResult(false, null, null, null, null, Guid.Empty, "Invalid credentials");
 
         var token = _tokenService.GenerateToken(
             Guid.Parse(user.Id),
@@ -63,7 +63,7 @@ public class IdentityService : IIdentityService
             user.Role.ToString()
         );
 
-        return new LoginUserResult(true, token, user.Email, user.Role.ToString(), user.TenantId, null);
+        return new LoginUserResult(true, token, user.Email, user.Role.ToString(), user.Id, user.TenantId, null);
     }
 
     public async Task<UserResult?> GetUserByIdAsync(string userId)
@@ -72,7 +72,7 @@ public class IdentityService : IIdentityService
 
         if (user is null)
             return null;
-        
+
         return new UserResult(
             user.Id,
             user.Email!,
@@ -100,7 +100,7 @@ public class IdentityService : IIdentityService
 
         if (user is null)
             return new CreateUserResult(false, ["User not found"]);
-        
+
         user.Role = newRole;
 
         var result = await _userManager.UpdateAsync(user);
@@ -111,17 +111,17 @@ public class IdentityService : IIdentityService
     }
 
     public async Task<CreateUserResult> ResetPasswordAsync(string email, string newPassword)
-{
-    var user = await _userManager.FindByEmailAsync(email);
+    {
+        var user = await _userManager.FindByEmailAsync(email);
 
-    if (user is null)
-        return new CreateUserResult(false, ["User not found"]);
+        if (user is null)
+            return new CreateUserResult(false, ["User not found"]);
 
-    var identityToken = await _userManager.GeneratePasswordResetTokenAsync(user);
-    var result = await _userManager.ResetPasswordAsync(user, identityToken, newPassword);
+        var identityToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var result = await _userManager.ResetPasswordAsync(user, identityToken, newPassword);
 
-    return new CreateUserResult(
-        result.Succeeded,
-        result.Errors.Select(e => e.Description));
-}
+        return new CreateUserResult(
+            result.Succeeded,
+            result.Errors.Select(e => e.Description));
+    }
 }

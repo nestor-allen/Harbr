@@ -7,6 +7,7 @@ public record LoginCommand(
 ) : IRequest<LoginResult>;
 
 public record LoginResult(
+    string UserId,
     Guid TenantId,
     string Token,
     string Email,
