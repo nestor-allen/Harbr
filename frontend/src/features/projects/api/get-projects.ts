@@ -2,14 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
 import type { Project } from "@/types/api"
-
-
-interface ProjectsResponse {
-    projects: Project[]
-    totalCount: number
-    page: number
-    pageSize: number
-}
+import type { ProjectsResponse } from "../types"
 
 export async function getProjects(): Promise<Project[]> {
     const res = await api.get<ProjectsResponse>("/api/projects")

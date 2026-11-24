@@ -1,5 +1,7 @@
+import { Trash2 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
     Card,
     CardContent,
@@ -10,7 +12,12 @@ import {
 import { Progress } from "@/components/ui/progress"
 import type { Project } from "@/types/api"
 
-export function ProjectCard({ project }: { project: Project }) {
+interface Props {
+    project: Project
+    onDelete: (project: Project) => void
+}
+
+export function ProjectCard({ project, onDelete }: Props) {
     const { taskCount, doneCount } = project
     const percent = taskCount > 0 ? Math.round((doneCount / taskCount) * 100) : 0
 
@@ -28,10 +35,28 @@ export function ProjectCard({ project }: { project: Project }) {
                                 {project.description || "No description"}
                             </CardDescription>
                         </div>
-                        <span className="shrink-0 text-sm">
-                            <span className="font-semibold">{taskCount}</span>
-                            <span className="text-muted-foreground"> tasks</span>
-                        </span>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                            <span className="text-sm">
+                                <span className="font-semibold">{taskCount}</span>
+                                <span className="text-muted-foreground"> tasks</span>
+                            </span>
+
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                aria-label={`Delete ${project.name}`}
+                                onClick={(e) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    onDelete(project)
+                                }}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </div>
                     </div>
                 </CardHeader>
 

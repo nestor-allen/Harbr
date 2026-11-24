@@ -1,11 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
+import type { CreateProjectInput } from "../types"
 
-export interface CreateProjectInput {
-    name: string
-    description: string
-}
 
 export function useCreateProject() {
     const queryClient = useQueryClient()
