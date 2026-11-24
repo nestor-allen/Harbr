@@ -1,4 +1,4 @@
-import { ChevronsUpDown, LayoutDashboard, LogOut } from "lucide-react"
+import { ChevronsUpDown, LayoutDashboard, LogOut, Users } from "lucide-react"
 import { Link, useLocation } from "react-router-dom"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -29,6 +29,7 @@ import { getInitials } from "@/lib/format"
 
 const NAV_ITEMS = [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { to: "/team", label: "Team", icon: Users },
 ]
 
 export function AppSidebar() {

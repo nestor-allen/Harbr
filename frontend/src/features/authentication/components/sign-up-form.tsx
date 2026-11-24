@@ -35,6 +35,14 @@ const formSchema = z.object({
             /^[a-z0-9]+(-[a-z0-9]+)*$/,
             "Use lowercase letters, numbers, and single hyphens only."
         ),
+    firstName: z
+        .string()
+        .min(1, "First name is required.")
+        .max(50, "First name must not exceed 50 characters."),
+    lastName: z
+        .string()
+        .min(1, "Last name is required.")
+        .max(50, "Last name must not exceed 50 characters."),
     adminEmail: z.email("Enter a valid email address."),
     adminPassword: z.string().min(8, "Password must be at least 8 characters."),
 })
@@ -61,8 +69,11 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
         defaultValues: {
             companyName: "",
             subdomain: "",
+            firstName: "",
+            lastName: "",
             adminEmail: "",
             adminPassword: "",
+
         },
     })
 
@@ -152,6 +163,34 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                 </FieldDescription>
                                 <FieldError errors={[errors.subdomain]} />
                             </Field>
+
+                            <Field data-invalid={!!errors.firstName}>
+                                    <FieldLabel htmlFor="firstName">
+                                        First name
+                                    </FieldLabel>
+                                    <Input
+                                        {...register("firstName")}
+                                        id="firstName"
+                                        placeholder="Jane"
+                                        autoComplete="given-name"
+                                        aria-invalid={!!errors.firstName}
+                                    />
+                                    <FieldError errors={[errors.firstName]} />
+                                </Field>
+
+                                <Field data-invalid={!!errors.lastName}>
+                                    <FieldLabel htmlFor="lastName">
+                                        Last name
+                                    </FieldLabel>
+                                    <Input
+                                        {...register("lastName")}
+                                        id="lastName"
+                                        placeholder="Doe"
+                                        autoComplete="family-name"
+                                        aria-invalid={!!errors.lastName}
+                                    />
+                                    <FieldError errors={[errors.lastName]} />
+                                </Field>
 
                             <Field data-invalid={!!errors.adminEmail}>
                                 <FieldLabel htmlFor="adminEmail">

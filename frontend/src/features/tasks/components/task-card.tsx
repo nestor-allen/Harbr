@@ -1,7 +1,7 @@
 import { useDraggable } from "@dnd-kit/core"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { formatDate } from "@/lib/format"
+import { formatDate, shortName } from "@/lib/format"
 import { PriorityLabel, TaskPriority, type Task } from "@/types/api"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { useUsers } from "../api/get-users"
@@ -12,7 +12,11 @@ export function TaskCardContent({ task }: { task: Task }) {
 
     const isMine = !!task.assignedTo && task.assignedTo === userId
     const assignee = users?.find((u) => u.userId === task.assignedTo)
-    const assigneeName = isMine ? "You" : assignee?.email.split("@")[0]
+    const assigneeName = isMine
+        ? "You"
+        : assignee
+            ? shortName(assignee)
+            :undefined
 
     return (
         <Card className="gap-0 py-3 shadow-sm">

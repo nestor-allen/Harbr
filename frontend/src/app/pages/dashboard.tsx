@@ -4,14 +4,15 @@ import { ProjectList } from "@/features/projects/components/project-list"
 import { MyTasksList } from "@/features/tasks/components/my-tasks-list"
 
 export default function Dashboard() {
-    const email = useAuthStore((s) => s.user?.email)
+    const user = useAuthStore((s) => s.user)
+    const displayName = user?.fullName
 
     return (
         <AppLayout>
             <div className="p-8">
                 <header className="mb-8">
                     <h2 className="text-2xl font-bold tracking-tight">
-                        Good to see you{email ? `, ${email.split("@")[0]}` : ""}
+                        Good to see you{displayName ? `, ${displayName}` : ""}
                     </h2>
                     <p className="mt-1 text-muted-foreground">
                         Here's what's happening across your workspace.

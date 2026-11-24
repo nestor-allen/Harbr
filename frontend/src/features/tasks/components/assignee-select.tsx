@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/select"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { useUsers } from "../api/get-users"
+import { displayName } from "@/lib/format"
 
 export const UNASSIGNED = "__unassigned__"
 
@@ -25,7 +26,7 @@ export function AssigneeSelect({ id, value, onChange, disabled }: Props) {
         { value: UNASSIGNED, label: "Unassigned" },
         ...users.map((u) => ({
             value: u.userId,
-            label: u.userId === me ? `${u.email} (you)` : u.email,
+            label: u.userId === me ? `${displayName(u)} (you)` : displayName(u),
         })),
     ]
 

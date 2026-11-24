@@ -45,10 +45,28 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
         },
     })
 
-    async function onSubmit(data: loginValues) {
+        async function onSubmit(data: loginValues) {
         try {
-            const { token, userId, tenantId, email, role } = await login(data)
-            setAuth(token, { userId, email, tenantId, role })
+            const {
+                token,
+                userId,
+                tenantId,
+                email,
+                role,
+                firstName,
+                lastName,
+                fullName,
+            } = await login(data)
+
+            setAuth(token, {
+                userId,
+                email,
+                tenantId,
+                role,
+                firstName,
+                lastName,
+                fullName,
+            })
             onSuccess?.()
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -60,6 +78,7 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
             }
         }
     }
+
 
     return (
         <Card className="w-full sm:max-w-md">
