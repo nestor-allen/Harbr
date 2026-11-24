@@ -26,6 +26,6 @@ public class GetUsersQueryHandler
 
         return users
             .OrderBy(u => u.Email)
-            .Select(u => new UserDto(u.UserId, u.Email, u.Role.ToString()));
+            .Select(u => new UserDto(u.UserId, u.Email, u.Role.ToString(), u.FirstName, u.LastName));
     }
 }

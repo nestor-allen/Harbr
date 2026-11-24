@@ -25,15 +25,19 @@ public class IdentityService : IIdentityService
     public async Task<CreateUserResult> CreateUserAsync(
         Guid tenantId,
         string email,
-        string password)
+        string password,
+        UserRole role,
+        string firstName,
+        string lastName)
     {
         var user = new ApplicationUser
         {
             UserName = email,
             Email = email,
             TenantId = tenantId,
-            Role = UserRole.Owner,
-            FullName = email
+            Role = role,
+            FirstName = firstName,
+            LastName = lastName,
         };
 
         var result = await _userManager.CreateAsync(user, password);
@@ -44,17 +48,17 @@ public class IdentityService : IIdentityService
         );
     }
 
-    public async Task<LoginUserResult> LoginAsync(string email, string password)
+     public async Task<LoginUserResult> LoginAsync(string email, string password)
     {
         var user = await _userManager.FindByEmailAsync(email);
 
         if (user is null)
-            return new LoginUserResult(false, null, null, null, null, Guid.Empty, "Invalid credentials");
+            return new LoginUserResult(false, null, null, null, null, Guid.Empty, null, null, null, "Invalid credentials");
 
         var result = await _signInManager.CheckPasswordSignInAsync(user, password, false);
 
         if (!result.Succeeded)
-            return new LoginUserResult(false, null, null, null, null, Guid.Empty, "Invalid credentials");
+            return new LoginUserResult(false, null, null, null, null, Guid.Empty, null, null, null, "Invalid credentials");
 
         var token = _tokenService.GenerateToken(
             Guid.Parse(user.Id),
@@ -63,7 +67,17 @@ public class IdentityService : IIdentityService
             user.Role.ToString()
         );
 
-        return new LoginUserResult(true, token, user.Email, user.Role.ToString(), user.Id, user.TenantId, null);
+        return new LoginUserResult(
+            true,
+            token,
+            user.Email,
+            user.Role.ToString(),
+            user.Id,
+            user.TenantId,
+            user.FirstName,
+            user.LastName,
+            user.FullName,
+            null);
     }
 
     public async Task<UserResult?> GetUserByIdAsync(string userId)
@@ -77,7 +91,10 @@ public class IdentityService : IIdentityService
             user.Id,
             user.Email!,
             user.Role,
-            user.TenantId);
+            user.TenantId,
+            user.FirstName,
+            user.LastName
+            );
     }
 
     public async Task<IEnumerable<UserResult>> GetUsersByTenantAsync(Guid tenantId)
@@ -90,7 +107,9 @@ public class IdentityService : IIdentityService
             u.Id,
             u.Email!,
             u.Role,
-            u.TenantId
+            u.TenantId,
+            u.FirstName,
+            u.LastName
         ));
     }
 
@@ -124,4 +143,6 @@ public class IdentityService : IIdentityService
             result.Succeeded,
             result.Errors.Select(e => e.Description));
     }
+    public async Task<bool> EmailExistsAsync(string email)
+        => await _userManager.FindByEmailAsync(email) is not null;
 }

@@ -30,7 +30,9 @@ public class UpdateUserRoleCommandHandlerTests
                 userId,
                 "admin@acme.com",
                 UserRole.Owner,
-                Guid.NewGuid()));
+                Guid.NewGuid(),
+                "John",
+                "Doe"));
 
         _identityServiceMock
             .Setup(x => x.UpdateUserRoleAsync(userId, UserRole.Admin))
@@ -72,7 +74,9 @@ public class UpdateUserRoleCommandHandlerTests
                 userId,
                 "admin@acme.com",
                 UserRole.Owner,
-                Guid.NewGuid()));
+                Guid.NewGuid(),
+                "John",
+                "Doe"));
 
         _identityServiceMock
             .Setup(x => x.UpdateUserRoleAsync(userId, UserRole.Admin))
@@ -100,7 +104,9 @@ public class UpdateUserRoleCommandHandlerTests
                 userId,
                 "admin@acme.com",
                 UserRole.Owner,
-                Guid.NewGuid()));
+                Guid.NewGuid(),
+                "John",
+                "Doe"));
 
         _identityServiceMock
             .Setup(x => x.UpdateUserRoleAsync(userId, role))

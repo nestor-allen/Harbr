@@ -40,7 +40,11 @@ public class AcceptInviteCommandHandler
         var result = await _identityService.CreateUserAsync(
             invite.TenantId,
             invite.Email,
-            request.Password);
+            request.Password,
+            UserRole.Member,
+            request.FirstName,
+            request.LastName
+            );
 
         if (!result.Succeeded)
             throw new InvalidOperationException(

@@ -28,7 +28,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResult>
             result.TenantId,
             result.Token!,
             result.Email!,
-            result.Role!
+            result.Role!,
+            result.FirstName!,
+            result.LastName!,
+            result.FullName!
         );
     }
 }

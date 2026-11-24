@@ -64,8 +64,15 @@ public class UsersController : ControllerBase
             currentRole != UserRole.Admin.ToString())
             return Forbid();
 
-        var result = await _mediator.Send(command);
-        return Ok(result);
+        try
+        {    
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new {message = ex.Message });
+        }
     }
 
     /// <summary>

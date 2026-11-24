@@ -1,4 +1,5 @@
 using MediatR;
+
 namespace Harbr.Application.Users.Commands.Authentication;
 
 public record LoginCommand(
@@ -11,5 +12,8 @@ public record LoginResult(
     Guid TenantId,
     string Token,
     string Email,
-    string Role
+    string Role,
+    string FirstName,
+    string LastName,
+    string FullName
 );

@@ -1,5 +1,6 @@
 using MediatR;
 using Harbr.Domain.Entities;
+using Harbr.Domain.Enums;
 using Harbr.Application.Common.Interfaces;
 
 namespace Harbr.Application.Tenants.Commands.RegisterTenant;
@@ -39,11 +40,14 @@ public class RegisterTenantCommandHandler
 
         _db.Tenants.Add(tenant);
 
-        // Create admin user
+        // Create owner/admin user
         var result = await _identityService.CreateUserAsync(
             tenant.Id,
             request.AdminEmail,
-            request.AdminPassword
+            request.AdminPassword,
+            UserRole.Owner,
+            request.FirstName,
+            request.LastName
         );
 
         if (!result.Succeeded)

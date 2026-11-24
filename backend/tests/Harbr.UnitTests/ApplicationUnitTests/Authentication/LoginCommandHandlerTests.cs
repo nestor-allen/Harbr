@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Harbr.Application.Common.Interfaces;
 using Harbr.Application.Users.Commands.Authentication;
 using Moq;
@@ -17,46 +16,53 @@ public class LoginCommandHandlerTests
         _handler = new LoginCommandHandler(_identityServiceMock.Object);
     }
 
+
     [Fact]
     public async Task Successful_LoginCommand_ReturnsUserInfoAndToken()
     {
-        var command = new LoginCommand(
-            "ncowdrey0@usatoday.com",
-            "zD6_pk/Ow8wCL"
-        );
-
+        var command = new LoginCommand("ncowdrey0@usatoday.com", "zD6_pk/Ow8wCL");
         var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid().ToString();
 
         _identityServiceMock
-            .Setup(x => x.LoginAsync(
-                command.Email,
-                command.Password
-            ))
+            .Setup(x => x.LoginAsync(command.Email, command.Password))
             .ReturnsAsync(new LoginUserResult(
                 true,
                 "jwttoken",
                 "ncowdrey0@usatoday.com",
                 "Owner",
+                userId,
                 tenantId,
-                null
-            ));
+                "John",
+                "Doe",
+                "John Doe",
+                null));
 
-            var result = await _handler.Handle(command,CancellationToken.None);
+        var result = await _handler.Handle(command, CancellationToken.None);
 
-            result.ShouldNotBeNull();
-            result.Token.ShouldBe("jwttoken");
-            result.Email.ShouldBe("ncowdrey0@usatoday.com");
-            result.Role.ShouldBe("Owner");
-            result.TenantId.ShouldBe(tenantId);
+        result.ShouldNotBeNull();
+        result.UserId.ShouldBe(userId);
+        result.Token.ShouldBe("jwttoken");
+        result.Email.ShouldBe("ncowdrey0@usatoday.com");
+        result.Role.ShouldBe("Owner");
+        result.TenantId.ShouldBe(tenantId);
+        result.FirstName.ShouldBe("John");
+        result.LastName.ShouldBe("Doe");
+        result.FullName.ShouldBe("John Doe");
+
+        _identityServiceMock.Verify(
+            x => x.LoginAsync(command.Email, command.Password),
+            Times.Once);
     }
 
-    [Fact]
-    public async Task Handle_InvalidCredentials_ThrowsUnauthorizedAccessException()
+    [Theory]
+    [InlineData("Account is locked", "Account is locked")]
+    [InlineData(null, "Invalid credentials")]
+    public async Task Handle_InvalidCredentials_ThrowsUnauthorizedAccessExceptionWithExpectedMessage(
+        string? serviceError,
+        string expectedMessage)
     {
-        var command = new LoginCommand(
-            "wrongemail.gmail.com",
-            "WrongPassword1!"
-        );
+        var command = new LoginCommand("user@gmail.com", "WrongPassword1!");
 
         _identityServiceMock
             .Setup(x => x.LoginAsync(command.Email, command.Password))
@@ -65,12 +71,16 @@ public class LoginCommandHandlerTests
                 null,
                 null,
                 null,
+                null,
                 Guid.Empty,
-                "Invalid credentials"
-                ));
+                null,
+                null,
+                null,
+                serviceError));
 
-        var result = async () => await _handler.Handle(command, CancellationToken.None);
-        
-        await result.ShouldThrowAsync<UnauthorizedAccessException>();
+        var act = async () => await _handler.Handle(command, CancellationToken.None);
+
+        var exception = await act.ShouldThrowAsync<UnauthorizedAccessException>();
+        exception.Message.ShouldBe(expectedMessage);
     }
 }

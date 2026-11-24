@@ -4,7 +4,8 @@ namespace Harbr.Application.Users.Commands.AcceptInvite;
 
 public record AcceptInviteCommand(
     string Token,
-    string FullName,
+    string FirstName,
+    string LastName,
     string Password
 ) : IRequest<AcceptInviteResult>;
 
