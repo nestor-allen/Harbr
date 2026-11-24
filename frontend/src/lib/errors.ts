@@ -5,8 +5,9 @@ export function getErrorMessage(
     fallback = "Something went wrong. Please try again."
 ) {
     if (axios.isAxiosError(err)) {
-        const title = err.response?.data?.title
-        if (typeof title === "string") return title
+        const data = err.response?.data
+        if (typeof data?.title === "string") return data.title
+        if (typeof data?.message === "string") return data.message
     }
     return fallback
 }

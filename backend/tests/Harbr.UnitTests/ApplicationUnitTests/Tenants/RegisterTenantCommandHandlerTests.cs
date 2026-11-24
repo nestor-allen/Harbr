@@ -1,6 +1,7 @@
 using Harbr.Application.Common.Interfaces;
 using Harbr.Application.Tenants.Commands.RegisterTenant;
 using Harbr.Domain.Entities;
+using Harbr.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Moq;
 using Shouldly;
@@ -44,7 +45,9 @@ public class RegisterTenantCommandHandlerTests
             "Acme Corp",
             "acme",
             "admin@acme.com",
-            "Password1");
+            "Password1",
+            "John",
+            "Doe");
 
         var tenants = new List<Tenant>();
         var mockSet = CreateMockDbSet(tenants);
@@ -57,6 +60,9 @@ public class RegisterTenantCommandHandlerTests
             .Setup(x => x.CreateUserAsync(
                 It.IsAny<Guid>(),
                 It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<UserRole>(),
+                It.IsAny<string>(),
                 It.IsAny<string>()))
             .ReturnsAsync(new CreateUserResult(true, []));
 
@@ -68,13 +74,53 @@ public class RegisterTenantCommandHandlerTests
     }
 
     [Fact]
+    public async Task Valid_RegisterTenantCommand_CreatesAdminAsOwner()
+    {
+        var command = new RegisterTenantCommand(
+            "Acme Corp",
+            "acme",
+            "admin@acme.com",
+            "Password1",
+            "John",
+            "Doe");
+
+        var mockSet = CreateMockDbSet(new List<Tenant>());
+
+        _dbContextMock.Setup(x => x.Tenants).Returns(mockSet.Object);
+        _dbContextMock.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(1);
+
+        _identityServiceMock
+            .Setup(x => x.CreateUserAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<UserRole>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()))
+            .ReturnsAsync(new CreateUserResult(true, []));
+
+        await _handler.Handle(command, CancellationToken.None);
+
+        _identityServiceMock.Verify(x => x.CreateUserAsync(
+            It.IsAny<Guid>(),
+            "admin@acme.com",
+            "Password1",
+            UserRole.Owner,
+            "John",
+            "Doe"), Times.Once);
+    }
+
+    [Fact]
     public async Task Handle_SubdomainTaken_ThrowsInvalidOperationException()
     {
         var command = new RegisterTenantCommand(
             "Acme Corp",
             "acme",
             "admin@acme.com",
-            "Password1");
+            "Password1",
+            "John",
+            "Doe");
 
         var existingTenant = new Tenant
         {
@@ -100,7 +146,9 @@ public class RegisterTenantCommandHandlerTests
             "Acme Corp",
             "acme",
             "admin@acme.com",
-            "Password1");
+            "Password1",
+            "John",
+            "Doe");
 
         var tenants = new List<Tenant>();
         var mockSet = CreateMockDbSet(tenants);
@@ -112,6 +160,9 @@ public class RegisterTenantCommandHandlerTests
         _identityServiceMock
             .Setup(x => x.CreateUserAsync(
                 It.IsAny<Guid>(),
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<UserRole>(),
                 It.IsAny<string>(),
                 It.IsAny<string>()))
             .ReturnsAsync(new CreateUserResult(false, ["Password too weak"]));

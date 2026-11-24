@@ -3,6 +3,18 @@ export interface User {
     email: string
     tenantId: string
     role: string
+    firstName: string
+    lastName: string
+    fullName: string
+}
+
+export interface TenantUser {
+    userId: string
+    email: string
+    role: string
+    firstName: string
+    lastName: string
+    fullName: string
 }
 
 export const TaskStatus = { Todo: 0, InProgress: 1, Done: 2 } as const

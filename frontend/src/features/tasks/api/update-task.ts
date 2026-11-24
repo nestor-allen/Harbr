@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
-import type { TaskPriority, TaskStatus } from "@/types/api"
+import type { TaskPriority } from "@/types/api"
 
 export interface UpdateTaskInput {
     taskId: string
     title: string
     description: string
     priority: TaskPriority
-    status: TaskStatus
     dueDate: string | null
+    assignedTo: string | null
 }
 
 export function useUpdateTask(projectId: string) {

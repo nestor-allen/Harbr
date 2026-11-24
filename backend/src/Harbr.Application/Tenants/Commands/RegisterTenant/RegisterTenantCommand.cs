@@ -6,7 +6,9 @@ public record RegisterTenantCommand(
     string CompanyName,
     string Subdomain,
     string AdminEmail,
-    string AdminPassword) : IRequest<RegisterTenantResult>;
+    string AdminPassword,
+    string FirstName,
+    string LastName) : IRequest<RegisterTenantResult>;
 
 public record RegisterTenantResult(
     Guid TenantId,

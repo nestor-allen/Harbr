@@ -24,10 +24,14 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, LoginResult>
             throw new UnauthorizedAccessException(result.Error ?? "Invalid credentials");
 
         return new LoginResult(
+            result.UserId!,
             result.TenantId,
             result.Token!,
             result.Email!,
-            result.Role!
+            result.Role!,
+            result.FirstName!,
+            result.LastName!,
+            result.FullName!
         );
     }
 }

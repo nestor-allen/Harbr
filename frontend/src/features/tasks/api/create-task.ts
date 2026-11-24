@@ -8,6 +8,7 @@ export interface CreateTaskInput {
     description: string
     priority: TaskPriority
     dueDate: string | null
+    assignedTo: string | null
 }
 
 export function useCreateTask(projectId: string) {
