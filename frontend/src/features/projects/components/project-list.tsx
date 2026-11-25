@@ -2,13 +2,18 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import type { Project } from "@/types/api"
 import { useProjects } from "../api/get-projects"
 import { CreateProjectDialog } from "./create-project-dialog"
+import { DeleteProjectDialog } from "./delete-project-dialog"
 import { ProjectCard } from "./project-card"
+import { UpdateProjectDialog } from "./update-project-dialog"
 
 export function ProjectList() {
     const { data: projects, isLoading, isError, refetch } = useProjects()
     const [createOpen, setCreateOpen] = useState(false)
+    const [projectToEdit, setProjectToEdit] = useState<Project | null>(null)
+    const [projectToDelete, setProjectToDelete] = useState<Project | null>(null)
 
     return (
         <section className="flex flex-col gap-4" aria-labelledby="projects-heading">
@@ -62,13 +67,29 @@ export function ProjectList() {
                 <ul className="flex flex-col gap-3">
                     {projects.map((project) => (
                         <li key={project.id}>
-                            <ProjectCard project={project} />
+                            <ProjectCard
+                                project={project}
+                                onEdit={setProjectToEdit}
+                                onDelete={setProjectToDelete}
+                            />
                         </li>
                     ))}
                 </ul>
             )}
 
             <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+            <UpdateProjectDialog
+                project={projectToEdit}
+                onOpenChange={(open) => {
+                    if (!open) setProjectToEdit(null)
+                }}
+            />
+            <DeleteProjectDialog
+                project={projectToDelete}
+                onOpenChange={(open) => {
+                    if (!open) setProjectToDelete(null)
+                }}
+            />
         </section>
     )
 }
