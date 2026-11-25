@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react"
+import { Pencil, Trash2 } from "lucide-react"
 import { Link } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,10 +14,11 @@ import type { Project } from "@/types/api"
 
 interface Props {
     project: Project
+    onEdit: (project: Project) => void
     onDelete: (project: Project) => void
 }
 
-export function ProjectCard({ project, onDelete }: Props) {
+export function ProjectCard({ project, onEdit, onDelete }: Props) {
     const { taskCount, doneCount } = project
     const percent = taskCount > 0 ? Math.round((doneCount / taskCount) * 100) : 0
 
@@ -36,11 +37,26 @@ export function ProjectCard({ project, onDelete }: Props) {
                             </CardDescription>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2">
-                            <span className="text-sm">
+                        <div className="flex shrink-0 items-center gap-1">
+                            <span className="mr-1 text-sm">
                                 <span className="font-semibold">{taskCount}</span>
                                 <span className="text-muted-foreground"> tasks</span>
                             </span>
+
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                                aria-label={`Edit ${project.name}`}
+                                onClick={(e) => {
+                                    e.preventDefault()
+                                    e.stopPropagation()
+                                    onEdit(project)
+                                }}
+                            >
+                                <Pencil className="h-4 w-4" />
+                            </Button>
 
                             <Button
                                 type="button"
