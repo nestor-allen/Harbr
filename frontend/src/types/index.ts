@@ -70,3 +70,7 @@ export interface MyTask {
     projectId: string
     isOverdue: boolean
 }
+
+export const UserRole = { Owner: 0, Admin: 1, Member: 2 } as const
+export type RoleName = keyof typeof UserRole
+export const ROLE_NAMES = Object.keys(UserRole) as RoleName[]
