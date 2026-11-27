@@ -32,7 +32,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { getErrorMessage } from "@/lib/errors"
 import { toIsoDate } from "@/lib/format"
-import type { Task, TaskPriority } from "@/types/api"
+import type { Task, TaskPriority } from "@/types"
 import { useAssignTask } from "../api/assign-task"
 import { useDeleteTask } from "../api/delete-task"
 import { useUpdateTask } from "../api/update-task"

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
-import type { TaskPriority } from "@/types/api"
+import type { TaskPriority } from "@/types"
 
 export interface CreateTaskInput {
     title: string

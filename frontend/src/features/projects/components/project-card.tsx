@@ -10,7 +10,7 @@ import {
     CardTitle,
 } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
-import type { Project } from "@/types/api"
+import type { Project } from "@/types"
 
 interface Props {
     project: Project

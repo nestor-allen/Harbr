@@ -25,7 +25,7 @@ public class GetUsersQueryHandler
             .GetUsersByTenantAsync(_tenantService.GetCurrentTenantId());
 
         return users
-            .OrderBy(u => u.Email)
+            .OrderBy(u => u.LastName).ThenBy(u => u.FirstName)
             .Select(u => new UserDto(u.UserId, u.Email, u.Role.ToString(), u.FirstName, u.LastName));
     }
 }

@@ -10,7 +10,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { getErrorMessage } from "@/lib/errors"
-import type { Project } from "@/types/api"
+import type { Project } from "@/types"
 import { useDeleteProject } from "../api/delete-project"
 
 interface Props {

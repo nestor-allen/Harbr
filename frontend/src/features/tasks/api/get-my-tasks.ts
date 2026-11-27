@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
-import type { MyTask } from "@/types/api"
+import type { MyTask } from "@/types"
 
 type MyTasksResponse = MyTask[] | { tasks: MyTask[] }
 

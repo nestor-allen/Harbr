@@ -2,7 +2,7 @@ import { useDraggable } from "@dnd-kit/core"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatDate, shortName } from "@/lib/format"
-import { PriorityLabel, TaskPriority, type Task } from "@/types/api"
+import { PriorityLabel, TaskPriority, type Task } from "@/types"
 import { useAuthStore } from "@/features/authentication/store/auth-store"
 import { useUsers } from "../api/get-users"
 

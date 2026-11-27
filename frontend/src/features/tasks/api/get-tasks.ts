@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
-import type { Task } from "@/types/api"
+import type { Task } from "@/types"
 
 // Confirm in the Network tab which shape your API returns, then delete the other branch.
 type TasksResponse = Task[] | { tasks: Task[] }
