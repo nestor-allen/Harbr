@@ -1,4 +1,4 @@
-import type { Project } from "@/types/api"
+import type { Project } from "@/types"
 
 export interface CreateProjectInput {
     name: string

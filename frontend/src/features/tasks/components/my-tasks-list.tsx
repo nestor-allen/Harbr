@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { formatDate } from "@/lib/format"
 import { cn } from "@/lib/utils"
-import { PriorityLabel, StatusLabel, TaskPriority } from "@/types/api"
+import { PriorityLabel, StatusLabel, TaskPriority } from "@/types"
 import { useMyTasks } from "../api/get-my-tasks"
 
 

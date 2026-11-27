@@ -5,7 +5,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
-import { PriorityLabel, TaskPriority } from "@/types/api"
+import { PriorityLabel, TaskPriority } from "@/types"
 
 const items = Object.values(TaskPriority).map((p) => ({
     value: String(p),

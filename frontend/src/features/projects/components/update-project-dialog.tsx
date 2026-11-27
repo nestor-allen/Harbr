@@ -1,4 +1,4 @@
-import type { Project } from "@/types/api"
+import type { Project } from "@/types"
 import * as z from "zod"
 import { useUpdateProject } from "../api/update-project"
 import { zodResolver } from "@hookform/resolvers/zod"

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
-import type { TenantUser } from "@/types/api"
+import type { TenantUser } from "@/types"
 
 export async function getUsers(): Promise<TenantUser[]> {
     const res = await api.get<TenantUser[]>("/api/users")

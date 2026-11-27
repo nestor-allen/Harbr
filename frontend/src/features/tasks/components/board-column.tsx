@@ -1,6 +1,6 @@
 import { useDroppable } from "@dnd-kit/core"
 import { Badge } from "@/components/ui/badge"
-import { StatusLabel, type Task, type TaskStatus } from "@/types/api"
+import { StatusLabel, type Task, type TaskStatus } from "@/types"
 import { DraggableTaskCard } from "./task-card"
 
 interface Props {

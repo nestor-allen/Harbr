@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import api from "@/lib/axios"
 import { queryKeys } from "@/lib/query-keys"
-import type { Project } from "@/types/api"
+import type { Project } from "@/types"
 
 export function useDeleteProject() {
     const queryClient = useQueryClient()
