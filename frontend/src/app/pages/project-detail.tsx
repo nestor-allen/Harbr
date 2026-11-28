@@ -11,11 +11,11 @@ export default function ProjectDetail() {
     const navigate = useNavigate()
     const { id } = useParams<{ id: string }>()
     const [createOpen, setCreateOpen] = useState(false)
-    const { data: projects } = useProjects()
+    const { data } = useProjects()
 
     if (!id) return <Navigate to="/dashboard" replace />
 
-    const project = projects?.find((p) => p.id === id)
+    const project = data?.projects.find((p) => p.id === id)
 
     return (
         <AppLayout>

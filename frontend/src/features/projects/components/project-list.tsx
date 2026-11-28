@@ -10,13 +10,26 @@ import { ProjectCard } from "./project-card"
 import { UpdateProjectDialog } from "./update-project-dialog"
 
 export function ProjectList() {
-    const { data: projects, isLoading, isError, refetch } = useProjects()
+    const {
+        data,
+        isLoading,
+        isError,
+        refetch,
+        fetchNextPage,
+        hasNextPage,
+        isFetchingNextPage,
+    } = useProjects()
     const [createOpen, setCreateOpen] = useState(false)
     const [projectToEdit, setProjectToEdit] = useState<Project | null>(null)
     const [projectToDelete, setProjectToDelete] = useState<Project | null>(null)
 
+    const projects = data?.projects
+
     return (
-        <section className="flex flex-col gap-4" aria-labelledby="projects-heading">
+        <section
+            className="flex flex-col gap-4"
+            aria-labelledby="projects-heading"
+        >
             <div className="flex items-center justify-between">
                 <h3 id="projects-heading" className="text-base font-semibold">
                     Projects
@@ -55,8 +68,14 @@ export function ProjectList() {
             {projects && projects.length === 0 && (
                 <Card>
                     <CardContent className="py-4 text-center">
-                        <p className="text-sm text-muted-foreground">No projects yet.</p>
-                        <Button size="sm" className="mt-4" onClick={() => setCreateOpen(true)}>
+                        <p className="text-sm text-muted-foreground">
+                            No projects yet.
+                        </p>
+                        <Button
+                            size="sm"
+                            className="mt-4"
+                            onClick={() => setCreateOpen(true)}
+                        >
                             Create your first project
                         </Button>
                     </CardContent>
@@ -64,20 +83,43 @@ export function ProjectList() {
             )}
 
             {projects && projects.length > 0 && (
-                <ul className="flex flex-col gap-3">
-                    {projects.map((project) => (
-                        <li key={project.id}>
-                            <ProjectCard
-                                project={project}
-                                onEdit={setProjectToEdit}
-                                onDelete={setProjectToDelete}
-                            />
-                        </li>
-                    ))}
-                </ul>
+                <>
+                    <ul className="flex flex-col gap-3">
+                        {projects.map((project) => (
+                            <li key={project.id}>
+                                <ProjectCard
+                                    project={project}
+                                    onEdit={setProjectToEdit}
+                                    onDelete={setProjectToDelete}
+                                />
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className="flex flex-col items-center gap-2">
+                        <p className="text-xs text-muted-foreground">
+                            Showing {projects.length} of {data.totalCount}
+                        </p>
+                        {hasNextPage && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={isFetchingNextPage}
+                                onClick={() => fetchNextPage()}
+                            >
+                                {isFetchingNextPage
+                                    ? "Loading..."
+                                    : "Load more"}
+                            </Button>
+                        )}
+                    </div>
+                </>
             )}
 
-            <CreateProjectDialog open={createOpen} onOpenChange={setCreateOpen} />
+            <CreateProjectDialog
+                open={createOpen}
+                onOpenChange={setCreateOpen}
+            />
             <UpdateProjectDialog
                 project={projectToEdit}
                 onOpenChange={(open) => {
