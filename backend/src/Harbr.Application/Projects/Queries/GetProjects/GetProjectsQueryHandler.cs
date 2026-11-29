@@ -19,13 +19,13 @@ public class GetProjectsQueryHandler
         GetProjectsQuery request,
         CancellationToken cancellationToken)
     {
-        var query = _db.Projects
-            .Where(p => p.DeletedAt == null)
-            .OrderByDescending(p => p.CreatedAt);
+        var query = _db.Projects.Where(p => p.DeletedAt == null);
 
         var totalCount = await query.CountAsync(cancellationToken);
 
         var projects = await query
+            .OrderByDescending(p => p.CreatedAt)
+            .ThenBy(p => p.Id)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(p => new ProjectDto(

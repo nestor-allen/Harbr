@@ -6,6 +6,7 @@ using Harbr.Domain.Enums;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Harbr.Application.Projects.Queries.GetProject;
 
 namespace Harbr.API.Controllers;
 
@@ -19,6 +20,15 @@ public class ProjectsController : ControllerBase
     public ProjectsController(IMediator mediator)
     {
         _mediator = mediator;
+    }
+
+    [HttpGet("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetProject(Guid id)
+    {
+        var result = await _mediator.Send(new GetProjectQuery(id));
+        return Ok(result);
     }
 
     /// <summary>
