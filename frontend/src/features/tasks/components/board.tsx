@@ -12,10 +12,18 @@ import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { TaskStatus, type Task } from "@/types"
+import { useAuthStore } from "@/features/authentication/store/auth-store"
+import { TaskStatus, type Task } from "@/types/index"
 import { useTasks } from "../api/get-tasks"
 import { useUpdateTaskStatus } from "../api/update-task-status"
 import { BoardColumn } from "./board-column"
+import {
+    BoardFilters,
+    DEFAULT_FILTERS,
+    hasActiveFilters,
+    matchesFilters,
+    type BoardFilterValues,
+} from "./board-filters"
 import { EditTaskDialog } from "./edit-task-dialog"
 import { TaskCardContent } from "./task-card"
 
@@ -24,12 +32,16 @@ const COLUMNS = [TaskStatus.Todo, TaskStatus.InProgress, TaskStatus.Done]
 export function Board({ projectId }: { projectId: string }) {
     const { data: tasks = [], isLoading, isError, refetch } = useTasks(projectId)
     const updateStatus = useUpdateTaskStatus(projectId)
+    const userId = useAuthStore((s) => s.user?.userId)
     const [activeTask, setActiveTask] = useState<Task | null>(null)
+    const [filters, setFilters] = useState<BoardFilterValues>(DEFAULT_FILTERS)
 
     // Store the id, not the object, so the dialog always sees fresh data
     // and closes by itself if the task is deleted.
     const [editingId, setEditingId] = useState<string | null>(null)
     const editingTask = tasks.find((t) => t.id === editingId) ?? null
+    const visibleTasks = tasks.filter((t) => matchesFilters(t, filters, userId))
+    const filtered = hasActiveFilters(filters)
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -79,6 +91,14 @@ export function Board({ projectId }: { projectId: string }) {
 
     return (
         <>
+            <BoardFilters value={filters} onChange={setFilters} />
+
+            {filtered && (
+                <p className="-mt-3 mb-4 text-xs text-muted-foreground">
+                    Showing {visibleTasks.length} of {tasks.length} tasks
+                </p>
+            )}
+
             <DndContext
                 sensors={sensors}
                 collisionDetection={pointerWithin}
@@ -91,7 +111,7 @@ export function Board({ projectId }: { projectId: string }) {
                         <BoardColumn
                             key={status}
                             status={status}
-                            tasks={tasks.filter((t) => t.status === status)}
+                            tasks={visibleTasks.filter((t) => t.status === status)}
                             onTaskSelect={(t) => setEditingId(t.id)}
                         />
                     ))}
@@ -99,7 +119,7 @@ export function Board({ projectId }: { projectId: string }) {
 
                 <DragOverlay>
                     {activeTask ? (
-                        <div className="shadow-xl">
+                        <div className="rotate-1 shadow-xl">
                             <TaskCardContent task={activeTask} />
                         </div>
                     ) : null}
