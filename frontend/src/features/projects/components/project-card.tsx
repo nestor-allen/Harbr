@@ -14,8 +14,8 @@ import type { Project } from "@/types"
 
 interface Props {
     project: Project
-    onEdit: (project: Project) => void
-    onDelete: (project: Project) => void
+    onEdit?: (project: Project) => void
+    onDelete?: (project: Project) => void
 }
 
 export function ProjectCard({ project, onEdit, onDelete }: Props) {
@@ -43,35 +43,39 @@ export function ProjectCard({ project, onEdit, onDelete }: Props) {
                                 <span className="text-muted-foreground"> tasks</span>
                             </span>
 
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                                aria-label={`Edit ${project.name}`}
-                                onClick={(e) => {
-                                    e.preventDefault()
-                                    e.stopPropagation()
-                                    onEdit(project)
-                                }}
-                            >
-                                <Pencil className="h-4 w-4" />
-                            </Button>
+                            {onEdit && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                                    aria-label={`Edit ${project.name}`}
+                                    onClick={(e) => {
+                                        e.preventDefault()
+                                        e.stopPropagation()
+                                        onEdit(project)
+                                    }}
+                                >
+                                    <Pencil className="h-4 w-4" />
+                                </Button>
+                            )}
 
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                aria-label={`Delete ${project.name}`}
-                                onClick={(e) => {
-                                    e.preventDefault()
-                                    e.stopPropagation()
-                                    onDelete(project)
-                                }}
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
+                            {onDelete && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                    aria-label={`Delete ${project.name}`}
+                                    onClick={(e) => {
+                                        e.preventDefault()
+                                        e.stopPropagation()
+                                        onDelete(project)
+                                    }}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </CardHeader>
