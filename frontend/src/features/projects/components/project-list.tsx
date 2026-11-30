@@ -2,6 +2,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useAuthStore } from "@/features/authentication/store/auth-store"
 import type { Project } from "@/types"
 import { useProjects } from "../api/get-projects"
 import { CreateProjectDialog } from "./create-project-dialog"
@@ -19,10 +20,12 @@ export function ProjectList() {
         hasNextPage,
         isFetchingNextPage,
     } = useProjects()
+    const role = useAuthStore((s) => s.user?.role)
     const [createOpen, setCreateOpen] = useState(false)
     const [projectToEdit, setProjectToEdit] = useState<Project | null>(null)
     const [projectToDelete, setProjectToDelete] = useState<Project | null>(null)
 
+    const canManageProjects = role !== "Member"
     const projects = data?.projects
 
     return (
@@ -34,9 +37,11 @@ export function ProjectList() {
                 <h3 id="projects-heading" className="text-base font-semibold">
                     Projects
                 </h3>
-                <Button size="sm" onClick={() => setCreateOpen(true)}>
-                    + New project
-                </Button>
+                {canManageProjects && (
+                    <Button size="sm" onClick={() => setCreateOpen(true)}>
+                        + New project
+                    </Button>
+                )}
             </div>
 
             {isLoading && (
@@ -70,14 +75,18 @@ export function ProjectList() {
                     <CardContent className="py-4 text-center">
                         <p className="text-sm text-muted-foreground">
                             No projects yet.
+                            {!canManageProjects &&
+                                " Ask an admin to create one."}
                         </p>
-                        <Button
-                            size="sm"
-                            className="mt-4"
-                            onClick={() => setCreateOpen(true)}
-                        >
-                            Create your first project
-                        </Button>
+                        {canManageProjects && (
+                            <Button
+                                size="sm"
+                                className="mt-4"
+                                onClick={() => setCreateOpen(true)}
+                            >
+                                Create your first project
+                            </Button>
+                        )}
                     </CardContent>
                 </Card>
             )}
@@ -89,8 +98,16 @@ export function ProjectList() {
                             <li key={project.id}>
                                 <ProjectCard
                                     project={project}
-                                    onEdit={setProjectToEdit}
-                                    onDelete={setProjectToDelete}
+                                    onEdit={
+                                        canManageProjects
+                                            ? setProjectToEdit
+                                            : undefined
+                                    }
+                                    onDelete={
+                                        canManageProjects
+                                            ? setProjectToDelete
+                                            : undefined
+                                    }
                                 />
                             </li>
                         ))}
@@ -116,22 +133,26 @@ export function ProjectList() {
                 </>
             )}
 
-            <CreateProjectDialog
-                open={createOpen}
-                onOpenChange={setCreateOpen}
-            />
-            <UpdateProjectDialog
-                project={projectToEdit}
-                onOpenChange={(open) => {
-                    if (!open) setProjectToEdit(null)
-                }}
-            />
-            <DeleteProjectDialog
-                project={projectToDelete}
-                onOpenChange={(open) => {
-                    if (!open) setProjectToDelete(null)
-                }}
-            />
+            {canManageProjects && (
+                <>
+                    <CreateProjectDialog
+                        open={createOpen}
+                        onOpenChange={setCreateOpen}
+                    />
+                    <UpdateProjectDialog
+                        project={projectToEdit}
+                        onOpenChange={(open) => {
+                            if (!open) setProjectToEdit(null)
+                        }}
+                    />
+                    <DeleteProjectDialog
+                        project={projectToDelete}
+                        onOpenChange={(open) => {
+                            if (!open) setProjectToDelete(null)
+                        }}
+                    />
+                </>
+            )}
         </section>
     )
 }

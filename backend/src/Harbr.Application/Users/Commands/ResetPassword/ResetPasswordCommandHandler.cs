@@ -21,19 +21,24 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
             throw new InvalidOperationException("Passwords do not match");
 
         var resetToken = await _db.ResetPasswordTokens
-            .FirstOrDefaultAsync(t => t.Token == request.Token && t.Email == request.Email, cancellationToken);
+            .FirstOrDefaultAsync(t => t.Token == request.Token, cancellationToken);
 
-        if (resetToken is null || resetToken.ExpiresAt < DateTime.UtcNow)
+        if (resetToken is null)
             throw new InvalidOperationException("Invalid or expired token");
 
-        var result = await _identityService.ResetPasswordAsync(request.Email, request.NewPassword);
+        if (resetToken.ExpiresAt < DateTime.UtcNow)
+        {
+            _db.ResetPasswordTokens.Remove(resetToken);
+            await _db.SaveChangesAsync(cancellationToken);
+            throw new InvalidOperationException("Invalid or expired token");
+        }
 
-        if (!result.Succeeded)
-            throw new InvalidOperationException(string.Join("; ", result.Errors));
+        var result = await _identityService.ResetPasswordAsync(resetToken.Email, request.NewPassword);
 
+        // Remove the token so it cannot be reused
         _db.ResetPasswordTokens.Remove(resetToken);
         await _db.SaveChangesAsync(cancellationToken);
 
-        return new ResetPasswordResult("Password reset successfully");
+        return new ResetPasswordResult("Password has been reset successfully.");
     }
 }

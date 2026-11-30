@@ -29,3 +29,9 @@ export interface SignUpInput {
   adminEmail: string
   adminPassword: string
 }
+
+export interface ResetPasswordInput {
+    token: string
+    newPassword: string
+    confirmPassword: string
+}

@@ -41,6 +41,7 @@ public class GetTasksQueryHandler
 
         var tasks = await query
             .OrderByDescending(t => t.CreatedAt)
+            .ThenBy(t => t.Id)
             .Skip((request.Page - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(t => new TaskDto(
