@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
 
 namespace Harbr.Infrastructure;
 
@@ -16,7 +18,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         // Database
         services.AddDbContext<AppDbContext>(options =>
@@ -48,7 +51,11 @@ public static class DependencyInjection
         // SendGrid
         services.Configure<ExternalApiOptions>(
             configuration.GetSection(ExternalApiOptions.SectionName));
-        services.AddScoped<IEmailService, EmailService>();
+        if (environment.IsDevelopment())
+            services.AddScoped<IEmailService, ConsoleEmailService>();
+        else
+            services.AddScoped<IEmailService, EmailService>();
+
 
         // Redis
         services.AddStackExchangeRedisCache(options =>

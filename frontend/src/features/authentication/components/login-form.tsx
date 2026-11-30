@@ -21,6 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { login } from "../api/login"
 import axios from "axios"
 import { useAuthStore } from "../store/auth-store"
+import { Link } from "react-router-dom"
 
 const formSchema = z.object({
     email: z.email("Enter your email address."),
@@ -122,6 +123,17 @@ export default function LoginForm({ onSuccess }: { onSuccess?: () => void }) {
                                 />
                                 <FieldError errors={[errors.password]} />
                             </Field>
+                            <div className="flex justify-end">
+                                <Button
+                                    variant="link"
+                                    size="sm"
+                                    className="h-auto p-0"
+                                    nativeButton={false}
+                                    render={<Link to="/forgot-password" />}
+                                >
+                                    Forgot password?
+                                </Button>
+                            </div>
                         </FieldGroup>
                         <FieldGroup>
                             {errors.root && (

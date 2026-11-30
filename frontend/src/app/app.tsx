@@ -10,6 +10,8 @@ const DashboardPage = lazy(() => import("@/app/pages/dashboard"))
 const ProjectDetailPage = lazy(() => import("@/app/pages/project-detail"))
 const TeamPage = lazy(() => import("@/app/pages/team"))
 const AcceptInvitePage = lazy(() => import("@/app/pages/accept-invite"))
+const ForgotPasswordPage = lazy(() => import("@/app/pages/forgot-password"))
+const ResetPasswordPage = lazy(() => import("@/app/pages/reset-password"))
 
 function ErrorFallback({ resetErrorBoundary }: { resetErrorBoundary: () => void }) {
     return (
@@ -28,6 +30,8 @@ export default function App() {
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
                     <Route path="/accept-invite" element={<AcceptInvitePage />} />
+                    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                    <Route path="/reset-password" element={<ResetPasswordPage />} />
 
                     <Route element={<ProtectedRoute />}>
                         <Route path="/dashboard" element={<DashboardPage />} />
