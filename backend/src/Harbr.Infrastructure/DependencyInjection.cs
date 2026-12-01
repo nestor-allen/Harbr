@@ -2,14 +2,11 @@ using Harbr.Application.Common.Interfaces;
 using Harbr.Infrastructure.Identity;
 using Harbr.Infrastructure.MultiTenancy;
 using Harbr.Infrastructure.Persistence;
-using Harbr.Infrastructure.Persistence.Configurations;
 using Harbr.Infrastructure.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Caching.StackExchangeRedis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 
 
 namespace Harbr.Infrastructure;
@@ -18,8 +15,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration,
-        IHostEnvironment environment)
+        IConfiguration configuration)
     {
         // Database
         services.AddDbContext<AppDbContext>(options =>
@@ -48,13 +44,14 @@ public static class DependencyInjection
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddScoped<ITokenService, TokenService>();
 
-        // SendGrid
-        services.Configure<ExternalApiOptions>(
-            configuration.GetSection(ExternalApiOptions.SectionName));
-        if (environment.IsDevelopment())
-            services.AddScoped<IEmailService, ConsoleEmailService>();
+                // Email
+        services.Configure<ResendOptions>(
+            configuration.GetSection(ResendOptions.SectionName));
+
+        if (configuration["Email:Provider"] == "Resend")
+            services.AddHttpClient<IEmailService, ResendEmailService>();
         else
-            services.AddScoped<IEmailService, EmailService>();
+            services.AddScoped<IEmailService, ConsoleEmailService>();
 
 
         // Redis

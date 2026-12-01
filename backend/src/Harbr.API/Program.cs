@@ -10,8 +10,8 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Infrastructure
-builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+// Program.cs
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // JWT Authentication
 builder.Services.AddAuthentication(options =>
