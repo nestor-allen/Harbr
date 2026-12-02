@@ -24,28 +24,40 @@ import { Input } from "@/components/ui/input"
 import { signUp } from "../api/sign-up"
 import { FormError } from "@/components/form-error"
 
-const formSchema = z.object({
-    companyName: z
-        .string()
-        .min(2, "Company name must be at least 2 characters."),
-    subdomain: z
-        .string()
-        .min(2, "Subdomain must be at least 2 characters.")
-        .regex(
-            /^[a-z0-9]+(-[a-z0-9]+)*$/,
-            "Use lowercase letters, numbers, and single hyphens only."
-        ),
-    firstName: z
-        .string()
-        .min(1, "First name is required.")
-        .max(50, "First name must not exceed 50 characters."),
-    lastName: z
-        .string()
-        .min(1, "Last name is required.")
-        .max(50, "Last name must not exceed 50 characters."),
-    adminEmail: z.email("Enter a valid email address."),
-    adminPassword: z.string().min(8, "Password must be at least 8 characters."),
-})
+const formSchema = z
+    .object({
+        companyName: z
+            .string()
+            .min(2, "Company name must be at least 2 characters."),
+        subdomain: z
+            .string()
+            .min(2, "Subdomain must be at least 2 characters.")
+            .regex(
+                /^[a-z0-9]+(-[a-z0-9]+)*$/,
+                "Use lowercase letters, numbers, and single hyphens only."
+            ),
+        firstName: z
+            .string()
+            .trim()
+            .min(1, "First name is required.")
+            .max(50, "First name must not exceed 50 characters."),
+        lastName: z
+            .string()
+            .trim()
+            .min(1, "Last name is required.")
+            .max(50, "Last name must not exceed 50 characters."),
+        adminEmail: z.email("Enter a valid email address."),
+        adminPassword: z
+            .string()
+            .min(8, "Password must be at least 8 characters.")
+            .regex(/[A-Z]/, "Include at least one uppercase letter.")
+            .regex(/[0-9]/, "Include at least one number."),
+        confirmPassword: z.string(),
+    })
+    .refine((v) => v.adminPassword === v.confirmPassword, {
+        message: "Passwords do not match.",
+        path: ["confirmPassword"],
+    })
 
 type SignUpValues = z.infer<typeof formSchema>
 
@@ -73,7 +85,7 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
             lastName: "",
             adminEmail: "",
             adminPassword: "",
-
+            confirmPassword: "",
         },
     })
 
@@ -82,7 +94,14 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
 
     async function onSubmit(data: SignUpValues) {
         try {
-            await signUp(data)
+            await signUp({
+                companyName: data.companyName,
+                subdomain: data.subdomain,
+                firstName: data.firstName,
+                lastName: data.lastName,
+                adminEmail: data.adminEmail,
+                adminPassword: data.adminPassword,
+            })
             onSuccess?.()
         } catch (err) {
             if (axios.isAxiosError(err)) {
@@ -93,7 +112,12 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                     })
                     return
                 }
+                const detail = err.response?.data?.detail
                 const title = err.response?.data?.title
+                if (typeof detail === "string") {
+                    setError("root", { message: detail })
+                    return
+                }
                 if (typeof title === "string") {
                     setError("root", { message: title })
                     return
@@ -164,7 +188,8 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                 <FieldError errors={[errors.subdomain]} />
                             </Field>
 
-                            <Field data-invalid={!!errors.firstName}>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <Field data-invalid={!!errors.firstName}>
                                     <FieldLabel htmlFor="firstName">
                                         First name
                                     </FieldLabel>
@@ -191,6 +216,7 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                     />
                                     <FieldError errors={[errors.lastName]} />
                                 </Field>
+                            </div>
 
                             <Field data-invalid={!!errors.adminEmail}>
                                 <FieldLabel htmlFor="adminEmail">
@@ -219,7 +245,26 @@ export default function SignUpForm({ onSuccess }: { onSuccess?: () => void }) {
                                     autoComplete="new-password"
                                     aria-invalid={!!errors.adminPassword}
                                 />
+                                <FieldDescription>
+                                    At least 8 characters, with an uppercase
+                                    letter and number.
+                                </FieldDescription>
                                 <FieldError errors={[errors.adminPassword]} />
+                            </Field>
+
+                            <Field data-invalid={!!errors.confirmPassword}>
+                                <FieldLabel htmlFor="confirmPassword">
+                                    Confirm password
+                                </FieldLabel>
+                                <Input
+                                    {...register("confirmPassword")}
+                                    id="confirmPassword"
+                                    type="password"
+                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    aria-invalid={!!errors.confirmPassword}
+                                />
+                                <FieldError errors={[errors.confirmPassword]} />
                             </Field>
                         </FieldGroup>
 
