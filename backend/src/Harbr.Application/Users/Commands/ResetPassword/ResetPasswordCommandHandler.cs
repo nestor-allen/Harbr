@@ -35,6 +35,9 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
 
         var result = await _identityService.ResetPasswordAsync(resetToken.Email, request.NewPassword);
 
+        if (!result.Succeeded)
+            throw new InvalidOperationException(string.Join("; ", result.Errors));
+
         // Remove the token so it cannot be reused
         _db.ResetPasswordTokens.Remove(resetToken);
         await _db.SaveChangesAsync(cancellationToken);
