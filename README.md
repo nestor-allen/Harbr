@@ -131,10 +131,10 @@ dotnet run --project src/Harbr.API
 # --- for frontend ---
 cd frontend
 
-# install dependencies
+# Install dependencies
 npm install
 
-# run app
+# Run app
 npm run dev
 ```
 
@@ -201,7 +201,9 @@ dotnet test
 
 - Refresh token support for long-lived sessions
 - Tenant deactivation with cascading soft delete
-- Subscription tiers with feature flags
-- Stripe billing integration
 - WebSocket real-time updates via SignalR
 - Tenant usage metrics and analytics
+
+For SaaS:
+- Subscription tiers with feature flags
+- Stripe billing integration
