@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import ProtectedRoute from "@/features/authentication/components/protected-route"
 
+const LandingPage = lazy(() => import("@/app/pages/landing"))
 const LoginPage = lazy(() => import("@/app/pages/login"))
 const RegisterPage = lazy(() => import("@/app/pages/sign-up"))
 const DashboardPage = lazy(() => import("@/app/pages/dashboard"))
@@ -27,6 +28,7 @@ export default function App() {
         <ErrorBoundary FallbackComponent={ErrorFallback}>
             <Suspense fallback={<div className="p-8 text-sm text-muted-foreground">Loading...</div>}>
                 <Routes>
+                    <Route path="/" element={<LandingPage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
                     <Route path="/accept-invite" element={<AcceptInvitePage />} />

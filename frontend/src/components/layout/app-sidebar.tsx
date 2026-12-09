@@ -40,9 +40,14 @@ export function AppSidebar() {
     return (
         <Sidebar>
             <SidebarHeader className="border-b px-5 py-4">
-                <h1 className="text-xl font-bold tracking-tight text-primary">
-                    Harbr
-                </h1>
+                <Link
+                    to="/dashboard"
+                    className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                    <h1 className="text-xl font-bold tracking-tight text-primary">
+                        Harbr
+                    </h1>
+                </Link>
                 <p className="text-xs text-muted-foreground">
                     Project management
                 </p>
@@ -99,7 +104,7 @@ export function AppSidebar() {
                             <DropdownMenuContent
                                 side="top"
                                 align="start"
-                                className="w-(--anchor-width)" // Note: Base UI uses --anchor-width instead of --radix-dropdown-menu-trigger-width
+                                className="w-(--anchor-width)"
                             >
                                 <DropdownMenuGroup>
                                     <DropdownMenuLabel className="truncate font-normal">
