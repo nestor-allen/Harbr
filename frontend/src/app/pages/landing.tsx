@@ -121,7 +121,7 @@ export default function LandingPage() {
             </main>
 
             <footer className="border-t bg-white py-6 text-center text-sm text-gray-500">
-                Harbr · Built with .NET, React and PostgreSQL
+                Harbr · Project by Nestor A Obiacoro
             </footer>
         </div>
     )
